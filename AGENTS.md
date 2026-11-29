@@ -14,20 +14,6 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 이 프로젝트는 사용자에게 AI 챗봇을 이용하여 파일 기반 답변 (RAG)을 제공하는 프로젝트다.
 
-### Stacks
-
-- TypeScript
-- Next.js
-- Zustand
-- ky
-
-## 구조
-
-- `/app`: 웹페이지 라우트
-- `/components`: React 컴포넌트
-- `/utils`: 비-React 컴포넌트 코드
-- `/types`: TypeScript 타입 정의
-
 ## 규칙
 
 - 코드 컨벤션은 `code-conventions` 스킬을 따른다.
