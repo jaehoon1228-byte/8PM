@@ -147,7 +147,7 @@ export default function DashboardForm({
 
     return (
         <DashboardShellProvider value={shellContextValue}>
-            <div className="flex h-screen w-full bg-linear-to-br from-slate-100 via-indigo-50/40 to-slate-200 dark:from-[#090d16] dark:via-[#0f172a] dark:to-[#090d16] p-5 gap-5 relative overflow-hidden box-border transition-colors">
+            <div className="flex h-screen w-full app-canvas p-5 gap-5 relative overflow-hidden box-border transition-colors">
                 <input
                     type="file"
                     ref={fileInputRef}

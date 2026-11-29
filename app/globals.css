@@ -27,6 +27,11 @@ body {
         color 0.2s ease;
 }
 
+/* 화면 공통 배경 캔버스 */
+@utility app-canvas {
+    @apply bg-linear-to-br from-slate-100 via-indigo-50/40 to-slate-200 dark:from-[#090d16] dark:via-[#0f172a] dark:to-[#090d16];
+}
+
 /* 세련된 커스텀 스크롤바 */
 .custom-scrollbar::-webkit-scrollbar {
     width: 6px;

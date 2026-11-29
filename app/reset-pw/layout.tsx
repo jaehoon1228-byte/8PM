@@ -7,7 +7,7 @@ export default function PasswordResetLayout({
     children: React.ReactNode;
 }) {
     return (
-        <main className="flex min-h-screen items-center justify-center bg-linear-to-br from-gradient-start to-gradient-end">
+        <main className="flex min-h-screen items-center justify-center app-canvas p-4 transition-colors">
             {children}
         </main>
     );

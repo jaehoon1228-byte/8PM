@@ -976,7 +976,7 @@ export default function AdminDashboard({
                     setConfirmModal(null);
                 }
             }}
-            className="min-h-screen bg-slate-100/80 dark:bg-[#090D16] text-slate-900 dark:text-slate-100 transition-colors pb-16"
+            className="min-h-screen app-canvas text-slate-900 dark:text-slate-100 transition-colors pb-16"
         >
             {/* 숨김 파일 인풋: 1) 공용 데이터 파일 업로드용 2) 사원별 개별 파일 업로드용 */}
             <input
