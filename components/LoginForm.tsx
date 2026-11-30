@@ -92,6 +92,7 @@ export default function LoginForm() {
 
             <Form
                 action={handleSubmit}
+                onSubmit={(e) => e.preventDefault()}
                 onReset={() => {
                     companycode.current = "";
                     employeeId.current = "";
@@ -106,7 +107,9 @@ export default function LoginForm() {
                     <div className="relative flex items-center">
                         <Building2 className="w-4 h-4 text-slate-400 absolute left-4 pointer-events-none" />
                         <input
-                            type="number"
+                            required
+                            type="text"
+                            inputMode="numeric"
                             placeholder="회사일련번호 입력"
                             onChange={(e) =>
                                 (companycode.current = e.target.value)
@@ -123,7 +126,9 @@ export default function LoginForm() {
                     <div className="relative flex items-center">
                         <IdCard className="w-4 h-4 text-slate-400 absolute left-4 pointer-events-none" />
                         <input
-                            type="number"
+                            required
+                            type="text"
+                            inputMode="numeric"
                             placeholder="사원번호 입력"
                             onChange={(e) =>
                                 (employeeId.current = e.target.value)
@@ -140,6 +145,7 @@ export default function LoginForm() {
                     <div className="relative flex items-center">
                         <Lock className="w-4 h-4 text-slate-400 absolute left-4 pointer-events-none" />
                         <input
+                            required
                             type="password"
                             placeholder="비밀번호 입력"
                             onChange={(e) =>
