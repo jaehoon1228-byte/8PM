@@ -41,14 +41,9 @@ export function parseDateTime(value: string): Temporal.ZonedDateTime {
     }
 
     // 실패하면 PlainDateTime으로 해석 후 현재 시간대 부여
-    try {
-        return Temporal.PlainDateTime.from(value).toZonedDateTime(
-            Temporal.Now.timeZoneId(),
-        );
-    } catch (error) {
-        // 그것조차 실패하면 예외를 던짐
-        throw error;
-    }
+    return Temporal.PlainDateTime.from(value).toZonedDateTime(
+        Temporal.Now.timeZoneId(),
+    );
 }
 
 /**
