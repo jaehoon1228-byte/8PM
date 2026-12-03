@@ -92,7 +92,6 @@ export default function LoginForm() {
 
             <Form
                 action={handleSubmit}
-                onSubmit={(e) => e.preventDefault()}
                 onReset={() => {
                     companycode.current = "";
                     employeeId.current = "";
