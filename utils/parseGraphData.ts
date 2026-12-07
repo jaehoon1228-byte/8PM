@@ -1,12 +1,14 @@
 import type { ChartDataPoint } from "@/types/dashboard";
 
+export type GraphChartType = "bar" | "line";
+
 export interface ParsedGraphMessage {
     // <GraphData> 태그를 제거한 텍스트
     cleanText: string;
     // Recharts 시각화용 데이터
     chartData: ChartDataPoint[];
     // 차트 타입
-    chartType?: string;
+    chartType?: GraphChartType;
 }
 
 export function parseGraphDataFromText(rawText: string): ParsedGraphMessage {
@@ -17,8 +19,7 @@ export function parseGraphDataFromText(rawText: string): ParsedGraphMessage {
         }
     }
 
-    const graphTagRegex =
-        /<GraphData(?:\s+type=["']([^"']*)["'])?\s*>([\s\S]*?)<\/GraphData>/i;
+    const graphTagRegex = /<GraphData(?:\s+type=["']([^"']*)["'])?\s*>([\s\S]*?)<\/GraphData>/i;
     const match = rawText.match(graphTagRegex);
 
     if (!match) {
@@ -28,8 +29,9 @@ export function parseGraphDataFromText(rawText: string): ParsedGraphMessage {
         };
     }
 
-    const chartType = match[1]?.trim() || "bar";
+    const rawType = match[1]?.trim().toLowerCase();
     const innerContent = match[2]?.trim() ?? "";
+    const chartType: GraphChartType = rawType === "line" ? "line" : "bar";
 
     // 태그를 제거한 나머지 텍스트 정리
     const cleanText = rawText

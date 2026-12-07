@@ -13,6 +13,8 @@ import { parseGraphDataFromText } from "@/utils/parseGraphData";
 import {
     BarChart,
     Bar,
+    LineChart,
+    Line,
     XAxis,
     YAxis,
     Tooltip,
@@ -137,6 +139,7 @@ export default function ChatPanel({
                         const parsed = !isUser ?parseGraphDataFromText(msg.text) 
                             :{cleanText: msg.text, chartData: [] as ChartDataPoint[]};
                         const resolvedChartData = msg.chartData && msg.chartData.length > 0 ? msg.chartData : parsed.chartData;
+                        const resolvedChartType = parsed.chartType;
                         const displayText = !isUser && parsed.chartData.length > 0 ? parsed.cleanText : msg.text;
                         
                         return (
@@ -177,19 +180,26 @@ export default function ChatPanel({
                                         {resolvedChartData.length > 0 && (
                                             <div className="mt-4 w-full h-60 bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm">
                                                 <ResponsiveContainer width="100%" height="100%">
-                                                    <BarChart data={resolvedChartData} margin={{top:5, right:10, left:-20, bottom:0}}>
-                                                        <CartesianGrid strokeDasharray="3 3" vertical={false} opacity={0.3} />
-                                                        <XAxis dataKey="x" tick={{ fontSize: 11 }} />
-                                                        <YAxis tick={{ fontSize: 11 }} />
-                                                        <Tooltip 
-                                                            contentStyle={{ backgroundColor: "#1f2937", color: "#fff", borderRadius: "8px", fontSize: "12px" }}
-                                                        />
-                                                        <Bar dataKey="y" fill="#6366f1" radius={[4, 4, 0, 0]} />
-                                                    </BarChart>
+                                                    {resolvedChartType === "line" ? (
+                                                        <LineChart data={resolvedChartData} margin={{top:5, right:12, left:-10, bottom:0}}>
+                                                            <CartesianGrid strokeDasharray="3 3" vertical={false} opacity={0.3}/>
+                                                            <XAxis dataKey="x" tick={{fontSize: 11}}/>
+                                                            <YAxis tick={{fontSize: 11}} width={55}/>
+                                                            <Tooltip contentStyle={{backgroundColor:"#1f2937", color:"#fff", borderRadius:"8px", fontSize:"12px"}}/>
+                                                            <Line type="monotone" dataKey="y" stroke="#6366f1" strokeWidth={2.5} dot={{r:3}} activeDot={{r:5}}/>
+                                                        </LineChart>
+                                                    ) : (
+                                                        <BarChart data={resolvedChartData} margin={{top:5, right:10, left:-20, bottom:0}}>
+                                                            <CartesianGrid strokeDasharray="3 3" vertical={false} opacity={0.3}/>
+                                                            <XAxis dataKey="x" tick={{fontSize: 11}}/>
+                                                            <YAxis tick={{fontSize: 11}} width={55}/>
+                                                            <Tooltip contentStyle={{backgroundColor:"#1f2937", color:"#fff", borderRadius:"8px", fontSize:"12px" }}/>
+                                                            <Bar dataKey="y" fill="#6366f1" radius={[4, 4, 0, 0]}/>
+                                                        </BarChart>
+                                                    )}
                                                 </ResponsiveContainer>
                                             </div>
                                         )}
-
                                     </div>
                                     <span className="text-[11px] text-slate-400 dark:text-slate-500 mt-1 px-1">
                                         {msg.timestamp}
