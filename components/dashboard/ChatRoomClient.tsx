@@ -1,10 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import ChatPanel from "@/components/dashboard/ChatPanel";
 import { useDashboardShell } from "@/components/dashboard/DashboardShellContext";
 import type { ChatSession, Message } from "@/types/dashboard";
+import { getChatIdFromPathname } from "@/utils/chatPath";
 import { askToLlm, createChatSession } from "@/utils/dashboardApi";
 import { formatTime } from "@/utils/endpoints";
 import { getPreferences, notifyChatResponseReady } from "@/utils/preferences";
@@ -26,6 +27,7 @@ export default function ChatRoomClient({
     chatId,
     initialMessages,
 }: ChatRoomClientProps) {
+    const pathname = usePathname();
     const router = useRouter();
     const {
         companyName,
@@ -40,6 +42,19 @@ export default function ChatRoomClient({
     const [tempChatId, setTempChatId] = useState<string | null>(null);
     const effectiveChatId = chatId ?? tempChatId;
 
+    // 채팅방 경로(`/chat/<id>`)에서 `/chat`으로 돌아온 전이에서만 임시 ID를 리셋
+    // (전송 직후 replaceState 반영 전의 `/chat` 구간은 이전 값이 null이므로 무시됨)
+    const pathChatId = getChatIdFromPathname(pathname);
+    const [prevPathChatId, setPrevPathChatId] = useState<string | null>(
+        pathChatId,
+    );
+    if (pathChatId !== prevPathChatId) {
+        setPrevPathChatId(pathChatId);
+        if (prevPathChatId !== null && pathChatId === null) {
+            setTempChatId(null);
+        }
+    }
+
     const sendingChatId = useChatRuntimeStore((state) => state.sendingChatId);
     const roomRuntimeMessages = useChatRuntimeStore((state) =>
         effectiveChatId ? state.runtimeMessages[effectiveChatId] : undefined,
@@ -49,6 +64,14 @@ export default function ChatRoomClient({
     useEffect(() => {
         useChatRuntimeStore.getState().pruneInactiveRooms(chatId ?? null);
     }, [chatId]);
+
+    // 뒤로가기/앞으로가기로 replaceState된 `/chat/<id>` 항목에 돌아온 경우,
+    // 서버 렌더 라우트로 복원해 본문이 빈 새 채팅 화면으로 남지 않도록 진짜 이동
+    useEffect(() => {
+        if (pathChatId !== null && !chatId && pathChatId !== tempChatId) {
+            router.replace(`/chat/${encodeURIComponent(pathChatId)}`);
+        }
+    }, [pathChatId, chatId, tempChatId, router]);
 
     const mergedMessages = useMemo(() => {
         const base = initialMessages ?? [];
@@ -92,8 +115,8 @@ export default function ChatRoomClient({
                 timestamp: formatTime(),
             };
 
-            const isNewSession = !chatId;
-            const localChatId = chatId ?? `temp-${nowMs()}`;
+            const isNewSession = !effectiveChatId;
+            const localChatId = effectiveChatId ?? `temp-${nowMs()}`;
 
             if (isNewSession) {
                 setTempChatId(localChatId);
@@ -121,7 +144,12 @@ export default function ChatRoomClient({
                         .getState()
                         .promoteTempSession(localChatId, createdMeta);
                     addSessionToSidebar(createdMeta);
-                    router.replace(`/chat/${encodeURIComponent(created.id)}`);
+                    setTempChatId(created.id);
+                    window.history.replaceState(
+                        null,
+                        "",
+                        `/chat/${encodeURIComponent(created.id)}`,
+                    );
                 } else {
                     sessionTitle = getSessionTitle(localChatId) || text;
                 }
@@ -176,12 +204,11 @@ export default function ChatRoomClient({
             }
         },
         [
-            chatId,
+            effectiveChatId,
             addSessionToSidebar,
             getSessionTitle,
             isSettingsOpenRef,
             handleApiError,
-            router,
         ],
     );
 

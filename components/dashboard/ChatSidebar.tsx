@@ -5,9 +5,10 @@
 //  - 새 채팅 / 채팅 선택 / 채팅방 삭제는 클릭 이벤트이므로 클라이언트에서 처리
 
 import { memo } from "react";
-import { useParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { MessageSquare, Plus, Trash2 } from "lucide-react";
 import type { ChatSession } from "@/types/dashboard";
+import { getChatIdFromPathname } from "@/utils/chatPath";
 
 interface ChatSidebarProps {
     chatSessions: ChatSession[];
@@ -29,9 +30,8 @@ export default function ChatSidebar({
     onSelectChat,
     onDeleteChat,
 }: ChatSidebarProps) {
-    const params = useParams<{ chatId?: string }>();
-    const activeChatId =
-        typeof params.chatId === "string" ? params.chatId : null;
+    const pathname = usePathname();
+    const activeChatId = getChatIdFromPathname(pathname);
 
     return (
         <aside className="w-72 bg-white/90 dark:bg-slate-900/90 rounded-3xl p-5 flex flex-col shadow-lg shadow-slate-900/5 border border-slate-200/80 dark:border-slate-800 shrink-0 transition-colors">
