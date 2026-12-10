@@ -10,6 +10,7 @@ description: 코드의 정상 작동을 확인하는 최소한의 가이드. 코
 - ESLint와 TypeScript 타입 검사를 실행한다.
     - ESLint: `npm run lint`
     - TypeScript: `npm run typecheck`
+    - Vitest: `npm run test:run`
 - 이번 작업으로 발생한 오류는 수정한 후 검사를 다시 실행한다.
 - 기존 코드에서 발생한 오류는 요청 범위 밖에서 임의로 수정하지 않는다.
     - 기존 오류가 작업 결과에 영향을 주면 발생 위치와 영향을 사용자에게 보고한다.
@@ -21,4 +22,3 @@ description: 코드의 정상 작동을 확인하는 최소한의 가이드. 코
 - Prettier를 실행한다.
     - Prettier: `npm exec prettier <작성한 파일들...> --write`
 - 수정하지 않은 기존 코드에는 Prettier를 실행하지 않는다.
-
