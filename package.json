@@ -10,6 +10,7 @@
         "typecheck": "tsc",
         "fmt": "prettier . --write",
         "test": "vitest",
+        "test:run": "vitest run",
         "test:coverage": "vitest run --coverage"
     },
     "dependencies": {
@@ -39,7 +40,6 @@
         "react-devtools-cdt-mcp": "^0.1.0",
         "tailwindcss": "^4",
         "typescript": "^6.0.3",
-        "vite-tsconfig-paths": "^6.1.1",
         "vitest": "^5.1.2"
     },
     "allowScripts": {
