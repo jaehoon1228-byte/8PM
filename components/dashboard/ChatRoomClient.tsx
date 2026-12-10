@@ -7,16 +7,71 @@ import { useDashboardShell } from "@/components/dashboard/DashboardShellContext"
 import type { ChatSession, Message } from "@/types/dashboard";
 import { getChatIdFromPathname } from "@/utils/chatPath";
 import { askToLlm, createChatSession } from "@/utils/dashboardApi";
-import { formatTime } from "@/utils/endpoints";
 import { getPreferences, notifyChatResponseReady } from "@/utils/preferences";
 import { useChatRuntimeStore } from "@/utils/store/chatRuntimeStore";
-import { nowMs } from "@/utils/time";
+import { nowMs, parseOptionalDateTime } from "@/utils/time";
 
 interface ChatRoomClientProps {
     /** URL PathVariable의 채팅방 UUID (새 채팅 화면 `/`에서는 생략) */
     chatId?: string;
     /** 서버(SSR)에서 현재 `chatId`에 대해서만 조회한 대화 내역 */
     initialMessages?: Message[];
+}
+
+/** 서버와 브라우저 사이의 시계 오차를 허용하는 범위 (60초, 밀리초 단위) */
+const CLOCK_SKEW_TOLERANCE_MS = 60_000;
+
+/** 대화방 제목 최대 길이 (백엔드 제한, Java String.length() 기준 UTF-16 코드 단위 수) */
+const MAX_SESSION_TITLE_LENGTH = 50;
+
+/**
+ * 첫 질문을 대화방 제목 길이 제한(`MAX_SESSION_TITLE_LENGTH`) 안으로 잘라 반환합니다.
+ * 코드 포인트 단위로 이어 붙이므로 서로게이트 쌍(이모지)이 중간에서 잘리지 않습니다.
+ * @param text 첫 질문 문장
+ * @returns 제목으로 사용할 문자열
+ */
+function toSessionTitle(text: string): string {
+    let title = "";
+    for (const ch of text) {
+        if (title.length + ch.length > MAX_SESSION_TITLE_LENGTH) break;
+        title += ch;
+    }
+    return title;
+}
+
+/**
+ * 런타임 사용자 메시지 중 서버 대화 내역(base)에 이미 저장된 사본에 해당하는 메시지 id 집합을 구합니다.
+ * 서버 메시지 하나는 런타임 메시지 하나만 상쇄하며(1:1 매칭), 텍스트가 같고 서버 메시지 시각이 런타임 메시지 시각보다 60초 이상 이르지 않은 경우에만 사본으로 봅니다.
+ * 어느 한쪽의 시각을 해석할 수 없으면 시각 조건 없이 텍스트만 비교합니다.
+ * @param baseMessages 서버에서 조회한 대화 내역
+ * @param runtimeMessages 클라이언트 런타임에 추가된 메시지 (전송 순서대로 정렬)
+ * @returns 화면에서 제외해야 할 런타임 사용자 메시지 id 집합
+ */
+function findPersistedUserMessageIds(
+    baseMessages: Message[],
+    runtimeMessages: Message[],
+): Set<string> {
+    const unmatchedBase = baseMessages.filter((m) => m.sender === "user");
+    const duplicatedIds = new Set<string>();
+
+    for (const runtimeMsg of runtimeMessages) {
+        if (!runtimeMsg.id.startsWith("user-")) continue;
+        const runtimeTime = parseOptionalDateTime(runtimeMsg.timestamp)
+            ?.epochMilliseconds;
+
+        const matchIndex = unmatchedBase.findIndex((baseMsg) => {
+            if (baseMsg.text !== runtimeMsg.text) return false;
+            const baseTime = parseOptionalDateTime(baseMsg.timestamp)
+                ?.epochMilliseconds;
+            if (runtimeTime === undefined || baseTime === undefined) return true;
+            return baseTime >= runtimeTime - CLOCK_SKEW_TOLERANCE_MS;
+        });
+        if (matchIndex === -1) continue;
+
+        unmatchedBase.splice(matchIndex, 1);
+        duplicatedIds.add(runtimeMsg.id);
+    }
+    return duplicatedIds;
 }
 
 /**
@@ -79,15 +134,11 @@ export default function ChatRoomClient({
         if (runtime.length === 0) return base;
 
         const baseIds = new Set(base.map((m) => m.id));
+        const persistedIds = findPersistedUserMessageIds(base, runtime);
         const extra: Message[] = [];
         for (const msg of runtime) {
             if (baseIds.has(msg.id)) continue;
-            if (
-                msg.id.startsWith("user-") &&
-                base.some((b) => b.sender === "user" && b.text === msg.text)
-            ) {
-                continue;
-            }
+            if (persistedIds.has(msg.id)) continue;
             extra.push(msg);
         }
         return [...base, ...extra];
@@ -112,7 +163,7 @@ export default function ChatRoomClient({
                 id: `user-${nowMs()}`,
                 text,
                 sender: "user",
-                timestamp: formatTime(),
+                timestamp: Temporal.Now.instant().toString(),
             };
 
             const isNewSession = !effectiveChatId;
@@ -129,9 +180,10 @@ export default function ChatRoomClient({
 
             try {
                 if (isNewSession) {
-                    const created = await createChatSession(text);
+                    const title = toSessionTitle(text);
+                    const created = await createChatSession(title);
                     targetSessionId = created.id;
-                    sessionTitle = created.title || text;
+                    sessionTitle = created.title || title;
                     sessionCreated = true;
 
                     const createdMeta: ChatSession = {
@@ -193,7 +245,7 @@ export default function ChatRoomClient({
                         id: `err-${nowMs()}`,
                         text: "답변을 받지 못했습니다. 잠시 후 다시 시도해주세요.",
                         sender: "bot",
-                        timestamp: formatTime(),
+                        timestamp: Temporal.Now.instant().toString(),
                     };
                     useChatRuntimeStore
                         .getState()

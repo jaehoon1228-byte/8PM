@@ -21,7 +21,7 @@ export interface AppPreferences {
  */
 export function getPreferences(): AppPreferences {
     if (typeof window === "undefined") {
-        return { darkMode: ThemeMode.Light, notifications: true };
+        return { darkMode: ThemeMode.Light, notifications: false };
     }
     const { theme, notifications } = usePreferenceStore.getState();
     return {
@@ -82,8 +82,9 @@ export async function setNotificationsPreference(
 
 /**
  * 사용자가 다른 탭/창을 보고 있거나 다른 화면으로 이동했을 때 AI 답변 완료를 알립니다.
- * 푸시 알림이 켜져 있으면 창이 숨겨졌거나 포커스가 없을 때 OS 데스크톱 알림을 보내고,
- * 항상 인앱 이벤트(`mes-chat-reply-notification`)를 발생시킵니다.
+ * 푸시 알림이 꺼져 있으면 아무 작업도 하지 않습니다.
+ * 켜져 있으면 창이 숨겨졌거나 포커스가 없을 때 OS 데스크톱 알림을 보내고,
+ * 인앱 이벤트(`mes-chat-reply-notification`)를 발생시킵니다.
  * @param sessionTitle 답변이 완료된 대화방 제목
  * @param answerPreview 답변 원문 (90자까지 잘라서 미리보기로 사용)
  */

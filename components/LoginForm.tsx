@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Building2, IdCard, Lock } from "lucide-react";
-import ky from "ky";
+import ky, { isNetworkError, isTimeoutError, type KyResponse } from "ky";
 import { setRefreshToken } from "@/utils/createHttpOnlyCookie";
 import { recordLoginTimestamp } from "@/utils/preferences";
 import BadRequest from "./BadRequest";
@@ -21,6 +21,7 @@ export default function LoginForm() {
     const password = useRef<string>("");
     const companycode = useRef<string>("");
     const [loginFailed, setLoginFailed] = useState(false);
+    const [serverError, setServerError] = useState(false);
 
     const handleSubmit = async () => {
         type LoginResponse = {
@@ -47,15 +48,27 @@ export default function LoginForm() {
             password: password.current,
         };
 
-        const loginRequest = await ky.post(`/api/v1/login`, {
-            baseUrl,
-            json: loginCredentials,
-            credentials: "include",
-            throwHttpErrors: false,
-        });
+        let loginRequest: KyResponse;
+        try {
+            loginRequest = await ky.post(`/api/v1/login`, {
+                baseUrl,
+                json: loginCredentials,
+                credentials: "include",
+                throwHttpErrors: false,
+            });
+        } catch (e) {
+            // 네트워크 오류 또는 타임아웃은 일반 오류 메시지로 표시
+            if (isNetworkError(e) || isTimeoutError(e)) {
+                setLoginFailed(false);
+                setServerError(true);
+                return;
+            }
+            throw e;
+        }
 
         if (loginRequest.ok) {
             setLoginFailed(false);
+            setServerError(false);
             clearCachedAccessToken();
             const authHeader = loginRequest.headers.get("Authorization");
             if (authHeader) {
@@ -70,7 +83,12 @@ export default function LoginForm() {
             recordLoginTimestamp();
             router.push("/");
         } else if (loginRequest.status === 401) {
+            setServerError(false);
             setLoginFailed(true);
+        } else {
+            // 401 외의 실패 (400, 403, 500 등)는 일반 오류 메시지로 표시
+            setLoginFailed(false);
+            setServerError(true);
         }
     };
 
@@ -89,6 +107,9 @@ export default function LoginForm() {
             </div>
 
             {loginFailed && <BadRequest />}
+            {serverError && (
+                <BadRequest message="로그인에 실패했습니다. 잠시 후 다시 시도하세요." />
+            )}
 
             <Form
                 action={handleSubmit}

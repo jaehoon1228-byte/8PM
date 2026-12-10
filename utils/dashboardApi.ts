@@ -3,9 +3,9 @@
 //  - 백엔드(MES-AI-ChatBot-Web-BackEnd) 컨트롤러 규격과 1:1 일치
 //  - utils/api.ts 의 ky 인스턴스(토큰 자동 첨부 / 401 재발급 인터셉터)를 재사용
 // =====================================================================
-import { isHTTPError } from "ky";
-import { api, clearCachedAccessToken } from "@/utils/api";
-import { clearRefreshToken, getRefreshToken } from "@/utils/createHttpOnlyCookie";
+import ky, { isHTTPError } from "ky";
+import { api, baseUrl, clearCachedAccessToken } from "@/utils/api";
+import { clearRefreshToken } from "@/utils/createHttpOnlyCookie";
 import { resetStores } from "@/utils/store/resetStores";
 import type {
     AskResponseDto,
@@ -38,29 +38,46 @@ export function isSessionExpired(error: unknown): boolean {
     return isHTTPError(error) && error.response.status === 401;
 }
 
-/** 백엔드 에러 응답 본문에서 사용자에게 보여줄 메시지를 추출 */
+/**
+ * 객체의 문자열 필드를 읽습니다. 값이 없거나 공백뿐이면 undefined 를 반환합니다.
+ * @param value 필드를 읽을 대상
+ * @param key 필드 이름
+ * @returns 공백이 아닌 문자열 필드 값
+ */
+function readStringField(value: unknown, key: string): string | undefined {
+    if (typeof value !== "object" || value === null) return undefined;
+    const field = (value as Record<string, unknown>)[key];
+    return typeof field === "string" && field.trim() !== "" ? field : undefined;
+}
+
+/**
+ * ky 가 미리 읽어 둔 에러 응답 본문(`error.data`)에서 메시지를 추출합니다.
+ *  - 문자열 본문은 그대로 사용하고, 객체는 `message`, 없으면 `error` 필드를 사용합니다.
+ *  - 배열(파일 업로드 오류 `[{ message, ... }]`)이면 첫 번째 원소의 `message` 를 사용합니다.
+ * @param data 에러 응답 본문
+ * @returns 메시지 문자열, 찾지 못하면 undefined
+ */
+function extractMessageFromBody(data: unknown): string | undefined {
+    if (typeof data === "string") return data.trim() !== "" ? data : undefined;
+    if (Array.isArray(data)) return readStringField(data[0], "message");
+    return readStringField(data, "message") ?? readStringField(data, "error");
+}
+
+/**
+ * 백엔드 에러 응답 본문에서 사용자에게 보여줄 메시지를 추출합니다.
+ *  - HTTP 에러는 ky 가 던질 때 본문을 `error.data` 에 담아 두므로 본문을 다시 읽지 않고 그 값을 사용합니다.
+ *  - 본문에서 메시지를 찾지 못하면 일반 Error 의 메시지나 fallback 을 반환합니다.
+ * @param error 발생한 에러
+ * @param fallback 메시지를 찾지 못했을 때 사용할 기본 메시지
+ * @returns 사용자에게 보여줄 메시지
+ */
 export async function extractErrorMessage(
     error: unknown,
     fallback: string,
 ): Promise<string> {
     if (isHTTPError(error)) {
-        try {
-            const rawText = await error.response.clone().text();
-            if (rawText) {
-                try {
-                    const body = JSON.parse(rawText) as {
-                        message?: string;
-                        error?: string;
-                    };
-                    if (body.message) return body.message;
-                    if (body.error) return body.error;
-                } catch {
-                    return rawText;
-                }
-            }
-        } catch {
-            // 기본 메시지 사용
-        }
+        const message = extractMessageFromBody(error.data);
+        if (message) return message;
     }
     if (!isHTTPError(error) && error instanceof Error && error.message) {
         return error.message;
@@ -121,7 +138,7 @@ export async function deleteChatSession(sessionId: string): Promise<void> {
     } catch (error) {
         if (
             isHTTPError(error) &&
-            error.response.status === 404
+            (error.response.status === 404 || error.response.status === 405)
         ) {
             return;
         }
@@ -340,15 +357,36 @@ export async function createAdminUser(dto: JoinRequestDto): Promise<string> {
     return api.post(ENDPOINTS.users, { json: dto }).text();
 }
 
-/** UserController: DELETE /api/v1/users/{target} (유저 삭제) */
-export async function deleteAdminUser(targetEmployeeId: number): Promise<string> {
-    const res = await api.delete(ENDPOINTS.deleteUser(targetEmployeeId)).text();
+/**
+ * UserController: DELETE /api/v1/users/{target} (유저 삭제)
+ *  - 백엔드는 (회사, 사원번호)로 대상을 찾으며, companyId 쿼리는 MASTER 만 사용할 수 있습니다.
+ *  - companyId 를 생략하면 요청자의 회사에서 대상을 찾으므로, 다른 회사 사원을 지울 때만 MASTER 가 전달합니다.
+ * @param targetEmployeeId 삭제할 사원 ID
+ * @param companyId 대상 사원의 회사 ID (최고관리자가 다른 회사 사원을 삭제할 때만 전달)
+ * @returns 백엔드 응답 본문
+ */
+export async function deleteAdminUser(
+    targetEmployeeId: number,
+    companyId?: number,
+): Promise<string> {
+    const searchParams =
+        companyId !== undefined ? { companyId: String(companyId) } : undefined;
+    const res = await api
+        .delete(ENDPOINTS.deleteUser(targetEmployeeId), { searchParams })
+        .text();
     removeStoredPersonalFiles(targetEmployeeId);
     removeStoredChatSessions(targetEmployeeId);
     return res;
 }
 
-/** FileController: 관리자페이지 공용 데이터 파일 목록 조회 */
+/**
+ * FileController: 관리자페이지 공용 데이터 파일 목록 조회
+ *  - 세션 만료(401)는 호출한 쪽에서 로그인 페이지로 보낼 수 있도록 그대로 던집니다.
+ *  - 그 외 실패는 로컬에 저장된 목록을 반환합니다.
+ * @param companyId 회사 ID
+ * @returns 공용 파일 목록
+ * @throws 세션이 만료된 경우 (isSessionExpired 가 true)
+ */
 export async function fetchCompanySharedFiles(
     companyId: number,
 ): Promise<UploadedFile[]> {
@@ -379,12 +417,21 @@ export async function fetchCompanySharedFiles(
         );
         setStoredSharedFiles(companyId, deduped);
         return deduped;
-    } catch {
+    } catch (error) {
+        if (isSessionExpired(error)) throw error;
         return stored;
     }
 }
 
-/** FileController: 관리자페이지 특정 사원의 개별 업로드 파일 목록 조회 */
+/**
+ * FileController: 관리자페이지 특정 사원의 개별 업로드 파일 목록 조회
+ *  - 세션 만료(401)는 호출한 쪽에서 로그인 페이지로 보낼 수 있도록 그대로 던집니다.
+ *  - 그 외 실패는 로컬에 저장된 목록을 반환합니다.
+ * @param employeeId 조회할 사원 ID
+ * @param companyId 사원이 속한 회사 ID
+ * @returns 사원의 개별 파일 목록
+ * @throws 세션이 만료된 경우 (isSessionExpired 가 true)
+ */
 export async function fetchUserPersonalFilesForAdmin(
     employeeId: number,
     companyId: number,
@@ -421,13 +468,20 @@ export async function fetchUserPersonalFilesForAdmin(
         );
         setStoredPersonalFiles(employeeId, deduped);
         return deduped;
-    } catch {
+    } catch (error) {
+        if (isSessionExpired(error)) throw error;
         return stored;
     }
 }
 
 /**
  * FileController: 사내 전체 사원별 개별 파일 목록을 단일 요청(O(1))으로 일괄 조회 (N+1 쿼리 방지)
+ *  - 세션 만료(401)는 호출한 쪽에서 로그인 페이지로 보낼 수 있도록 그대로 던집니다.
+ *  - 그 외 실패는 로컬에 저장된 목록을 사원별로 담은 결과를 반환합니다.
+ * @param companyId 회사 ID
+ * @param employeeIds 조회할 사원 ID 목록
+ * @returns 사원 ID를 키로 하는 개별 파일 목록 맵
+ * @throws 세션이 만료된 경우 (isSessionExpired 가 true)
  */
 export async function fetchAllCompanyFilesByEmployeeMap(
     companyId: number,
@@ -477,24 +531,25 @@ export async function fetchAllCompanyFilesByEmployeeMap(
         }
 
         return resultMap;
-    } catch {
+    } catch (error) {
+        if (isSessionExpired(error)) throw error;
         return resultMap;
     }
 }
 
 /**
  * CustomLogoutFilter: POST /api/v1/logout
- *  - 백엔드 필터는 JSON Body 의 { refreshToken } 을 읽어 Redis 에서 삭제함
+ *  - 백엔드는 HttpOnly `refreshToken` 쿠키만 읽어 Redis 에서 삭제하고, 쿠키 자체는 만료시키지 않습니다.
+ *  - 그래서 요청 본문 없이 쿠키를 포함해 호출하고, 쿠키 삭제(clearRefreshToken)는 프런트엔드에서 수행합니다.
+ *  - 응답 상태 코드는 확인하지 않으며, 네트워크 오류 등은 정리 후 그대로 던집니다.
+ * @throws 네트워크 오류 등 요청 자체가 실패한 경우
  */
 export async function logout(): Promise<void> {
     try {
-        const refreshToken = await getRefreshToken();
-        if (refreshToken) {
-            await api.post(ENDPOINTS.logout, {
-                json: { refreshToken },
-                throwHttpErrors: false,
-            });
-        }
+        await ky.post(baseUrl + ENDPOINTS.logout, {
+            credentials: "include",
+            throwHttpErrors: false,
+        });
     } finally {
         clearCachedAccessToken();
         await clearRefreshToken();

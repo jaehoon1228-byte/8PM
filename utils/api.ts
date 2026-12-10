@@ -12,14 +12,27 @@ const ACCESS_TOKEN_TTL_MS = 5 * 60 * 1000;
 let cachedAccessToken: string | null = null;
 let cachedTokenExpiresAt = 0;
 let inflightRefreshPromise: Promise<string | null> | null = null;
+// 캐시가 초기화될 때마다 증가 (초기화 이전에 시작된 재발급 결과가 캐시에 들어가지 않도록 구분)
+let cacheGeneration = 0;
 
 /**
  * 메모리에 캐시된 Access Token, 만료 시각, 진행 중인 재발급 Promise를 모두 초기화합니다.
+ * 로그아웃/로그인 등 세션이 바뀔 때 호출하며, 이전 세션의 재발급 결과는 캐시에 반영되지 않습니다.
  */
 export function clearCachedAccessToken(): void {
     cachedAccessToken = null;
     cachedTokenExpiresAt = 0;
     inflightRefreshPromise = null;
+    cacheGeneration++;
+}
+
+/**
+ * Access Token 캐시만 무효화합니다. 진행 중인 재발급 Promise 는 유지하므로
+ * 동시에 발생한 401 들이 하나의 재발급 요청을 공유합니다.
+ */
+function invalidateCachedAccessToken(): void {
+    cachedAccessToken = null;
+    cachedTokenExpiresAt = 0;
 }
 
 /**
@@ -52,34 +65,39 @@ async function fetchOrReuseAccessToken(
         return cachedAccessToken;
     }
 
+    // 진행 중인 재발급이 있으면 강제 재발급 요청도 같은 Promise 를 공유
     if (inflightRefreshPromise) {
         return inflightRefreshPromise;
     }
 
-    inflightRefreshPromise = (async () => {
-        try {
-            const accessTokenResponse = await ky.post(
-                baseUrl + ENDPOINTS.refresh,
-                {
-                    credentials: "include",
-                    throwHttpErrors: false,
-                    timeout: 5000,
-                },
-            );
-            if (accessTokenResponse.ok) {
-                const token = accessTokenResponse.headers.get("Authorization");
-                if (token) {
-                    setCachedAccessToken(token);
-                    return cachedAccessToken;
-                }
+    const generation = cacheGeneration;
+    const promise: Promise<string | null> = (async () => {
+        const accessTokenResponse = await ky.post(
+            baseUrl + ENDPOINTS.refresh,
+            {
+                credentials: "include",
+                throwHttpErrors: false,
+                timeout: 5000,
+            },
+        );
+        if (accessTokenResponse.ok) {
+            const token = accessTokenResponse.headers.get("Authorization");
+            // 재발급 도중 캐시가 초기화(로그아웃 등)되었다면 이전 세션의 토큰은 저장하지 않음
+            if (token && generation === cacheGeneration) {
+                setCachedAccessToken(token);
+                return cachedAccessToken;
             }
-            return null;
-        } finally {
+        }
+        return null;
+    })().finally(() => {
+        // 다른 재발급 Promise 가 이미 등록되었을 수 있으므로 자기 자신일 때만 해제
+        if (inflightRefreshPromise === promise) {
             inflightRefreshPromise = null;
         }
-    })();
+    });
 
-    return inflightRefreshPromise;
+    inflightRefreshPromise = promise;
+    return promise;
 }
 
 /**
@@ -113,7 +131,7 @@ export const api = ky.extend({
         afterResponse: [
             async ({ request, response, retryCount }) => {
                 if (response.status === 401 && retryCount === 0) {
-                    clearCachedAccessToken();
+                    invalidateCachedAccessToken();
                     await getAccessToken(request, true);
                     return ky.retry({ request });
                 }

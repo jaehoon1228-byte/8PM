@@ -293,8 +293,8 @@ function createInitialMockDatabase(): MockDatabase {
 
 /**
  * 전역 인메모리 Mock DB 인스턴스를 반환합니다.
- * globalThis에 없으면 초기 시드로 생성하고, 이미 있으면 시드 중 누락된 사용자/파일만 추가합니다.
- * (HMR 로 데이터가 사라지지 않도록 유지하면서 새 시드 데이터는 반영하기 위함)
+ * globalThis에 없을 때만 초기 시드로 생성하며, 이미 있으면 그대로 반환합니다 (시드 데이터를 기존 DB에 병합하지 않습니다).
+ * (HMR 리로드 시에도 데이터가 사라지지 않도록 globalThis에 유지합니다)
  * @returns 전역 Mock DB 인스턴스
  */
 export function getMockDb(): MockDatabase {

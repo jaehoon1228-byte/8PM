@@ -6,10 +6,12 @@
 //  - 입력값(input) 상태를 이 컴포넌트 내부에 두어, 타이핑할 때 사이드바/파일 목록까지
 //    다시 렌더링되지 않도록 렌더링 범위를 최소화
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Bot, Paperclip, Send, User } from "lucide-react";
 import type { ChartDataPoint, ChatSession } from "@/types/dashboard";
+import { formatTime } from "@/utils/endpoints";
 import { parseGraphDataFromText } from "@/utils/parseGraphData";
+import { parseOptionalDateTime } from "@/utils/time";
 import {
     BarChart,
     Bar,
@@ -42,6 +44,31 @@ const QUICK_PROMPTS = [
     "사내 휴가·지각·결근 규정 핵심만 정리해줘",
 ];
 
+/**
+ * 클라이언트에서 하이드레이션이 끝났는지 반환합니다.
+ * SSR 및 하이드레이션 중에는 false 를, 이후에는 true 를 반환하여 서버와 클라이언트의 렌더링 결과 불일치(hydration mismatch)를 피합니다.
+ * @returns 하이드레이션 이후이면 true, SSR 및 하이드레이션 중이면 false
+ */
+function useIsHydrated(): boolean {
+    return useSyncExternalStore(
+        () => () => {},
+        () => true,
+        () => false,
+    );
+}
+
+/**
+ * 메시지 시각 문자열을 화면 표시용 시각(HH:mm)으로 변환합니다.
+ * 형식이 잘못되었거나 이전 형식의 값이면 원본 문자열을 그대로 반환합니다.
+ * @param value 메시지 시각 (ISO 8601 문자열)
+ * @returns 표시용 시각 문자열
+ */
+function formatMessageTime(value: string): string {
+    if (!value) return "";
+    if (parseOptionalDateTime(value) === undefined) return value;
+    return formatTime(value);
+}
+
 export default function ChatPanel({
     currentChat,
     companyName,
@@ -56,6 +83,7 @@ export default function ChatPanel({
     const [prevResetKey, setPrevResetKey] = useState(resetKey);
     const textareaRef = useRef<HTMLTextAreaElement>(null);
     const bottomRef = useRef<HTMLDivElement>(null);
+    const isHydrated = useIsHydrated();
 
     if (resetKey !== prevResetKey) {
         setPrevResetKey(resetKey);
@@ -202,7 +230,7 @@ export default function ChatPanel({
                                         )}
                                     </div>
                                     <span className="text-[11px] text-slate-400 dark:text-slate-500 mt-1 px-1">
-                                        {msg.timestamp}
+                                        {isHydrated ? formatMessageTime(msg.timestamp) : ""}
                                     </span>
                                 </div>
                             </div>

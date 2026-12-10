@@ -7,10 +7,10 @@ import { getMockDb, resolveMockUserFromRequest } from "@/utils/mockStore";
 
 /**
  * 비밀번호 정책 정규식입니다.
- * 8~20자, 영문/숫자/특수문자(@$!%*#?&)를 각각 1개 이상 포함해야 합니다.
+ * 8~256자, 영문/숫자/특수문자(@$!%*#?&)를 각각 1개 이상 포함해야 합니다.
  */
 const PASSWORD_REGEX =
-    /^(?=.*[A-Za-z])(?=.*[0-9])(?=.*[@$!%*#?&])[A-Za-z0-9@$!%*#?&]{8,20}$/;
+    /^(?=.*[A-Za-z])(?=.*[0-9])(?=.*[@$!%*#?&])[A-Za-z0-9@$!%*#?&]{8,256}$/;
 
 /**
  * 사용자 목록을 조회합니다 (Mock UserController GET).
@@ -89,7 +89,7 @@ export async function POST(request: Request) {
 
     if (!PASSWORD_REGEX.test(dto.password)) {
         return new NextResponse(
-            "비밀번호는 8~20자리이며, 영문, 숫자, 특수문자를 각각 1개 이상 포함해야 합니다.",
+            "비밀번호는 8-256자리여야 하며, 영문, 숫자, 특수문자를 각각 1개 이상 포함해야 합니다.",
             { status: 400 },
         );
     }

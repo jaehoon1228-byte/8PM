@@ -13,7 +13,7 @@ export interface Message {
     text: string;
     /** 발신자 (user: 사용자, bot: AI) */
     sender: "user" | "bot";
-    /** 표시용 시각 (HH:mm) */
+    /** 메시지 시각 (ISO 8601 문자열). 표시용 포맷은 클라이언트에서 수행합니다. */
     timestamp: string;
     /** 시각화용 차트데이터 */
     chartData?: ChartDataPoint[];

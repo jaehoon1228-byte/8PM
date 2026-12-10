@@ -6,7 +6,7 @@ export default function BadRequest({ message }: { message?: string }) {
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>
                 {message ??
-                    "입력한 정보가 일치하지 않습니다."}
+                    "입력한 정보가 일치하지 않습니다."}
             </span>
         </div>
     );

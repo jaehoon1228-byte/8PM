@@ -29,6 +29,8 @@ interface ChatRuntimeState {
     pruneInactiveRooms: (keepChatId: string | null) => void;
     /** 특정 채팅방의 런타임 메시지와 대기 세션 항목을 제거합니다. */
     clearRoomRuntime: (chatId: string) => void;
+    /** 채팅방 삭제 실패 시 삭제 전에 저장해 둔 런타임 메시지를 복원합니다. 해당 방의 기존 항목은 덮어씁니다. */
+    restoreRoomRuntime: (chatId: string, messages: Message[]) => void;
     /** 인앱 답변 도착 배너 상태를 설정합니다. */
     setReplyBanner: (banner: ReplyBanner | null) => void;
     /** 모든 런타임 상태를 초기화합니다. */
@@ -134,6 +136,14 @@ export const useChatRuntimeStore = create<ChatRuntimeState>()((set) => ({
                 ),
             };
         }),
+
+    restoreRoomRuntime: (chatId, messages) =>
+        set((state) => ({
+            runtimeMessages: {
+                ...state.runtimeMessages,
+                [chatId]: messages,
+            },
+        })),
 
     setReplyBanner: (banner) => set({ replyBanner: banner }),
 

@@ -18,13 +18,9 @@ export default async function ResetPassword({
 
     // 토큰 유효성 검증 후, 유효하지 않으면 404
     try {
-        const tokenCheck = await ky.get(`/api/v1/password/token/${token}`, {
+        await ky.get(`/api/v1/password/token/${encodeURIComponent(token)}`, {
             baseUrl,
         });
-
-        if (!tokenCheck.ok) {
-            notFound();
-        }
     } catch (e) {
         if (isHTTPError(e) && e.response.status === 404) {
             notFound();

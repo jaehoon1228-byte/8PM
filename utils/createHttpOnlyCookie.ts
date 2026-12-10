@@ -14,17 +14,12 @@ export async function setRefreshToken(token: string) {
 
     cookieStore.set("refreshToken", token, {
         httpOnly: true,
-        maxAge: 30 * 24 * 86400,
+        maxAge: 30 * 24 * 60 * 60,
         sameSite: isProduction ? "none" : "lax",
         secure: isProduction,
         path: "/",
         ...(domain ? { domain } : {}),
     });
-}
-
-export async function getRefreshToken(): Promise<string | undefined> {
-    const cookieStore = await cookies();
-    return cookieStore.get("refreshToken")?.value;
 }
 
 export async function clearRefreshToken(): Promise<void> {

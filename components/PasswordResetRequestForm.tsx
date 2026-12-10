@@ -8,7 +8,7 @@ import Form from "next/form";
 import { baseUrl } from "@/utils/api";
 import ky, { isHTTPError } from "ky";
 
-export default function PasswordResetForm() {
+export default function PasswordResetRequestForm() {
     const router = useRouter();
     const [employeeId, setEmployeeId] = useState("");
     const [companyEmail, setCompanyEmail] = useState("");
@@ -16,7 +16,6 @@ export default function PasswordResetForm() {
     const [isPending, setIsPending] = useState(false);
 
     const handleConfirm = async () => {
-        setIsPending(true);
         if (!companycode.trim()) {
             alert("회사일련번호를 입력하세요.");
             return;
@@ -29,15 +28,8 @@ export default function PasswordResetForm() {
             alert("사내 이메일을 입력하세요.");
             return;
         }
-        console.log(
-            "회사일련번호: ",
-            companycode,
-            "사원번호: ",
-            employeeId,
-            "사내 이메일: ",
-            companyEmail,
-        );
 
+        setIsPending(true);
         const requestBody = {
             companyId: Number(companycode.trim()),
             employeeId: Number(employeeId.trim()),
@@ -65,9 +57,6 @@ export default function PasswordResetForm() {
         } finally {
             setIsPending(false);
         }
-
-        alert("비밀번호 재설정 안내 메일이 발송되었습니다.");
-        router.push("/login");
     };
 
     return (

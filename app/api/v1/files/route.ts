@@ -23,9 +23,11 @@ export async function GET(request: Request) {
     const allCompanyParam = searchParams.get("allCompany");
     const requestedCompanyParam = searchParams.get("companyId");
 
-    // 최고관리자(ROLE_MASTER)가 특정 회사일련번호(companyId)를 선택한 경우 해당 회사 기준으로 필터링
+    // 최고관리자(ROLE_MASTER)가 존재하는 회사일련번호(companyId)를 선택한 경우 해당 회사 기준으로 필터링 (없으면 본인 회사)
     const targetCompanyId =
-        currentUser.role === "ROLE_MASTER" && requestedCompanyParam
+        currentUser.role === "ROLE_MASTER" &&
+        requestedCompanyParam &&
+        db.users.some((u) => u.companyId === Number(requestedCompanyParam))
             ? Number(requestedCompanyParam)
             : currentUser.companyId;
 

@@ -133,7 +133,7 @@ export const toMessageFromHistory = (dto: ChatHistoryDto): Message => ({
     id: dto.chatId || dto.id || `${dto.recordedAt}-${dto.role}`,
     text: dto.message,
     sender: dto.role === "user" ? "user" : "bot",
-    timestamp: formatTime(dto.recordedAt),
+    timestamp: dto.recordedAt,
 });
 
 /**
@@ -145,7 +145,7 @@ export const toMessageFromAsk = (dto: AskResponseDto): Message => ({
     id: dto.chatId || `${dto.recordedAt}-assistant`,
     text: dto.message,
     sender: dto.role === "user" ? "user" : "bot",
-    timestamp: formatTime(dto.recordedAt),
+    timestamp: dto.recordedAt,
 });
 
 /**

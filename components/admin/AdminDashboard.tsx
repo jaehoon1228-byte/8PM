@@ -142,6 +142,12 @@ export default function AdminDashboard({
     );
     const activeCompanyId = isMaster ? selectedCompanyId : userInfo.companyId;
 
+    // 비동기 응답이 도착했을 때 요청 당시 회사가 아직 활성 회사인지 확인하기 위한 참조
+    const activeCompanyIdRef = useRef(activeCompanyId);
+    useEffect(() => {
+        activeCompanyIdRef.current = activeCompanyId;
+    }, [activeCompanyId]);
+
     // -------------------- 1. 맨 위: 공용 데이터 파일 상태 (SSR 초기값 우선) --
     const [sharedFiles, setSharedFiles] = useState<UploadedFile[]>(
         initialData?.sharedFiles?.map(reviveUploadedFile) ?? [],
@@ -312,9 +318,13 @@ export default function AdminDashboard({
      * @returns 조회 완료를 나타내는 Promise
      */
     const loadSharedFiles = useCallback(async () => {
+        const requestCompanyId = activeCompanyId;
+        // 응답 도착 전에 회사가 바뀌었으면 다른 회사의 응답이므로 무시
+        const isStale = () => activeCompanyIdRef.current !== requestCompanyId;
         setIsLoadingShared(true);
         try {
-            const list = await fetchCompanySharedFiles(activeCompanyId);
+            const list = await fetchCompanySharedFiles(requestCompanyId);
+            if (isStale()) return;
             setSharedFiles(list);
         } catch (error) {
             if (isSessionExpired(error)) {
@@ -325,9 +335,9 @@ export default function AdminDashboard({
                 error,
                 "공용 데이터 파일 목록을 불러오지 못했습니다.",
             );
-            showFeedback("error", msg);
+            if (!isStale()) showFeedback("error", msg);
         } finally {
-            setIsLoadingShared(false);
+            if (!isStale()) setIsLoadingShared(false);
         }
     }, [activeCompanyId, router, showFeedback]);
 
@@ -337,18 +347,22 @@ export default function AdminDashboard({
      * @returns 조회 완료를 나타내는 Promise
      */
     const loadCompanyUsers = useCallback(async () => {
+        const requestCompanyId = activeCompanyId;
+        // 응답 도착 전에 회사가 바뀌었으면 다른 회사의 응답이므로 화면 상태를 갱신하지 않음
+        const isStale = () => activeCompanyIdRef.current !== requestCompanyId;
         setIsLoadingUsers(true);
         try {
             const allUsers = await fetchAdminUsers();
             setAllFetchedUsers(allUsers);
             const sameCompanyUsers = allUsers.filter(
-                (u) => u.companyId === activeCompanyId,
+                (u) => u.companyId === requestCompanyId,
             );
 
             const filesByEmployee = await fetchAllCompanyFilesByEmployeeMap(
-                activeCompanyId,
+                requestCompanyId,
                 sameCompanyUsers.map((u) => u.employeeId),
             );
+            if (isStale()) return;
             setUserFilesMap(filesByEmployee);
         } catch (error) {
             if (isSessionExpired(error)) {
@@ -359,11 +373,34 @@ export default function AdminDashboard({
                 error,
                 "사원 목록을 불러오지 못했습니다.",
             );
-            showFeedback("error", msg);
+            if (!isStale()) showFeedback("error", msg);
         } finally {
-            setIsLoadingUsers(false);
+            if (!isStale()) setIsLoadingUsers(false);
         }
     }, [activeCompanyId, router, showFeedback]);
+
+    /**
+     * 특정 회사의 공용 데이터 파일 목록을 갱신하고 회사별 로컬 저장소에 반영합니다.
+     * 화면에 보이는 회사와 같으면 화면 목록도 갱신하고, 다른 회사이면 화면 목록은 그대로 둡니다.
+     * @param companyId 목록을 갱신할 회사일련번호 (작업을 시작한 회사)
+     * @param update 기존 목록을 받아 새 목록을 돌려주는 함수
+     */
+    const updateSharedFilesOfCompany = useCallback(
+        (
+            companyId: number,
+            update: (list: UploadedFile[]) => UploadedFile[],
+        ) => {
+            setSharedFiles((prev) => {
+                const isActive = activeCompanyIdRef.current === companyId;
+                const next = update(
+                    isActive ? prev : getStoredSharedFiles(companyId),
+                );
+                setStoredSharedFiles(companyId, next);
+                return isActive ? next : prev;
+            });
+        },
+        [],
+    );
 
     /**
      * 최고관리자(ROLE_MASTER)가 회사를 선택했을 때 해당 회사 데이터로 전환합니다.
@@ -552,7 +589,7 @@ export default function AdminDashboard({
                 activeCompanyId,
             );
             if (uploaded.length > 0) {
-                setSharedFiles((prev) => {
+                updateSharedFilesOfCompany(activeCompanyId, (prev) => {
                     const stored = getStoredSharedFiles(activeCompanyId);
                     const mergedMap = new Map<string, UploadedFile>();
 
@@ -570,9 +607,7 @@ export default function AdminDashboard({
                         }
                     }
 
-                    const merged = Array.from(mergedMap.values());
-                    setStoredSharedFiles(activeCompanyId, merged);
-                    return merged;
+                    return Array.from(mergedMap.values());
                 });
                 showFeedback(
                     "success",
@@ -791,7 +826,12 @@ export default function AdminDashboard({
             if (confirmModal.type === "delete-user") {
                 const targetEmpId = confirmModal.targetUser.employeeId;
                 const targetCompId = confirmModal.targetUser.companyId;
-                await deleteAdminUser(targetEmpId);
+                // 최고관리자만 대상 회사를 지정할 수 있으며, 그 외 권한은 회사를 보내면 403 이 발생
+                if (isMaster) {
+                    await deleteAdminUser(targetEmpId, targetCompId);
+                } else {
+                    await deleteAdminUser(targetEmpId);
+                }
                 setAllFetchedUsers((prev) =>
                     prev.filter(
                         (u) =>
@@ -834,11 +874,9 @@ export default function AdminDashboard({
             } else if (confirmModal.type === "delete-shared-file") {
                 const { file } = confirmModal;
                 await deleteFile(file.id);
-                setSharedFiles((prev) => {
-                    const updated = prev.filter((f) => f.id !== file.id);
-                    setStoredSharedFiles(activeCompanyId, updated);
-                    return updated;
-                });
+                updateSharedFilesOfCompany(activeCompanyId, (list) =>
+                    list.filter((f) => f.id !== file.id),
+                );
                 showFeedback(
                     "success",
                     `공용 데이터 파일 '${file.name}'이(가) 삭제되었습니다.`,
@@ -889,7 +927,7 @@ export default function AdminDashboard({
         }
         if (!PASSWORD_REGEX.test(newAccountForm.password)) {
             setCreateFormError(
-                "비밀번호는 8자리 이상이어야 하며, 영문, 숫자, 특수문자를 각각 1개 이상 포함해야 합니다.",
+                "비밀번호는 8-256자리여야 하며, 영문, 숫자, 특수문자를 각각 1개 이상 포함해야 합니다.",
             );
             return;
         }
@@ -972,8 +1010,8 @@ export default function AdminDashboard({
         <div
             onKeyDown={(e) => {
                 if (e.key === "Escape") {
-                    setIsCreateUserOpen(false);
-                    setConfirmModal(null);
+                    if (!isSubmittingUser) setIsCreateUserOpen(false);
+                    if (!isProcessingDelete) setConfirmModal(null);
                 }
             }}
             className="min-h-screen app-canvas text-slate-900 dark:text-slate-100 transition-colors pb-16"

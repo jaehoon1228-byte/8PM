@@ -7,8 +7,9 @@ import { getMockDb, resolveMockUserFromRequest } from "@/utils/mockStore";
 
 /**
  * 사용자를 탈퇴시킵니다 (Mock UserController DELETE).
- * 중간관리자는 같은 회사의 본인 또는 하위관리자만 탈퇴시킬 수 있습니다. 탈퇴 시 해당 사원의 개인 파일도 함께 삭제합니다.
- * @param request 현재 HTTP 요청 (요청자 식별에 사용)
+ * 대상 회사는 `companyId` 쿼리로 지정하며, 지정하지 않으면 요청자 회사입니다. 회사 지정은 최고관리자만 가능합니다.
+ * 중간관리자는 본인 또는 하위관리자만 탈퇴시킬 수 있습니다. 탈퇴 시 해당 사원의 개인 파일도 함께 삭제합니다.
+ * @param request 현재 HTTP 요청 (요청자 식별 및 `companyId` 쿼리에 사용)
  * @param context 동적 경로 파라미터 컨텍스트. `params.target` 은 대상 사원 ID 입니다.
  * @returns 탈퇴 성공 시 200, 권한 없음 403, 대상 없음 404 텍스트 응답
  */
@@ -19,6 +20,7 @@ export async function DELETE(
     const currentUser = resolveMockUserFromRequest(request);
     const { target } = await context.params;
     const targetEmployeeId = Number(target);
+    const companyParam = new URL(request.url).searchParams.get("companyId");
     const db = getMockDb();
 
     if (currentUser.role === "ROLE_USER") {
@@ -27,8 +29,17 @@ export async function DELETE(
         });
     }
 
+    if (companyParam !== null && currentUser.role !== "ROLE_MASTER") {
+        return new NextResponse("회사 지정은 최고관리자만 가능합니다.", {
+            status: 403,
+        });
+    }
+    const targetCompanyId =
+        companyParam !== null ? Number(companyParam) : currentUser.companyId;
+
     const targetIndex = db.users.findIndex(
-        (u) => u.employeeId === targetEmployeeId,
+        (u) =>
+            u.companyId === targetCompanyId && u.employeeId === targetEmployeeId,
     );
     if (targetIndex === -1) {
         return new NextResponse("유저가 존재하지 않습니다.", { status: 404 });
@@ -37,11 +48,6 @@ export async function DELETE(
     const targetUser = db.users[targetIndex];
 
     if (currentUser.role === "ROLE_MANAGER") {
-        if (currentUser.companyId !== targetUser.companyId) {
-            return new NextResponse("타 회사회원은 탈퇴시킬 수 없습니다.", {
-                status: 403,
-            });
-        }
         const isSelf = currentUser.employeeId === targetEmployeeId;
         const isTargetUserRole = targetUser.role === "ROLE_USER";
         if (!isSelf && !isTargetUserRole) {
@@ -54,7 +60,12 @@ export async function DELETE(
 
     db.users.splice(targetIndex, 1);
     db.files = db.files.filter(
-        (f) => !(f.employeeId === targetEmployeeId && !f.shared),
+        (f) =>
+            !(
+                f.companyId === targetCompanyId &&
+                f.employeeId === targetEmployeeId &&
+                !f.shared
+            ),
     );
 
     return new NextResponse("회원이 탈퇴되었습니다.", { status: 200 });
@@ -74,6 +85,7 @@ export async function PATCH(
     const currentUser = resolveMockUserFromRequest(request);
     const { target } = await context.params;
     const targetEmployeeId = Number(target);
+    const companyParam = new URL(request.url).searchParams.get("companyId");
     const newRoleCode = (await request.text()).trim() as UserRole;
     const db = getMockDb();
 
@@ -84,7 +96,12 @@ export async function PATCH(
         );
     }
 
-    const targetUser = db.users.find((u) => u.employeeId === targetEmployeeId);
+    const targetCompanyId =
+        companyParam !== null ? Number(companyParam) : currentUser.companyId;
+    const targetUser = db.users.find(
+        (u) =>
+            u.companyId === targetCompanyId && u.employeeId === targetEmployeeId,
+    );
     if (!targetUser) {
         return new NextResponse("존재하지 않는 회원입니다.", { status: 404 });
     }

@@ -1,6 +1,7 @@
 "use client";
 
 import { baseUrl } from "@/utils/api";
+import { extractErrorMessage } from "@/utils/dashboardApi";
 import ky, { isHTTPError } from "ky";
 import Form from "next/form";
 import { useState } from "react";
@@ -14,11 +15,15 @@ type PasswordResetRequestData = {
 };
 type BadRequestType = "missing" | "notMatch" | undefined;
 
+/** 서버 메시지가 비어 있을 때 표시할 기본 문구 */
+const DEFAULT_RESET_ERROR_MESSAGE = "비밀번호 재설정에 실패했습니다.";
+
 /**
  * 비밀번호 재설정을 처리하는 함수.
  * @param formData Next.js Form에서 자동 주입됨.
  * @param token 재설정 페이지 토큰.
- * @param handleBadRequest 요청 오류 시 수행할 동작.
+ * @param handleBadRequest 입력 검증 실패 시 수행할 동작.
+ * @returns 성공 여부와 서버 오류 메시지 (검증 실패 시 빈 문자열)
  */
 async function handleSubmit(
     formData: FormData,
@@ -31,13 +36,15 @@ async function handleSubmit(
         passwordRepeat: formData.get("passwordRepeat")?.toString() ?? "",
     };
 
-    // 비밀번호가 제공되지 않으면 오류 표시
+    // 비밀번호가 제공되지 않으면 오류 표시 후 요청하지 않음
     if (!data.password || !data.passwordRepeat) {
         handleBadRequest("missing");
+        return { ok: false, message: "" };
     }
-    // 두 비밀번호가 일치하지 않으면 오류 표시
+    // 두 비밀번호가 일치하지 않으면 오류 표시 후 요청하지 않음
     if (data.password !== data.passwordRepeat) {
         handleBadRequest("notMatch");
+        return { ok: false, message: "" };
     }
 
     // 요청 바디 조립
@@ -45,24 +52,19 @@ async function handleSubmit(
 
     // 백엔드에 비밀번호 재설정 요청
     try {
-        const request = await ky.post("/api/v1/password/update", {
+        await ky.post("/api/v1/password/update", {
             baseUrl,
             json: requestBody,
         });
-
-        // 성공 시 응답 메시지와 함께 true 반환
-        if (request.ok) {
-            return { ok: request.ok, message: await request.text() };
-        }
+        return { ok: true, message: "" };
     } catch (e) {
-        // 400 시 오류 처리
-        if (isHTTPError(e) && e.response.status === 400) {
-            return { ok: false, message: await e.response.text() };
-        }
+        // ky 는 non-2xx 응답에서 예외를 던지며, 본문은 e.data 에 이미 읽혀 있음
+        if (!isHTTPError(e)) throw e;
+        return {
+            ok: false,
+            message: await extractErrorMessage(e, DEFAULT_RESET_ERROR_MESSAGE),
+        };
     }
-
-    // 그 외 알 수 없는 오류 처리
-    return { ok: false, message: "Unknown error" };
 }
 
 export default function PasswordResetForm({ token }: { token: string }) {
@@ -74,6 +76,12 @@ export default function PasswordResetForm({ token }: { token: string }) {
      * 요청 오류 상태를 담는 State
      */
     const [badRequest, setBadRequest] = useState<BadRequestType>(undefined);
+    /**
+     * 서버가 반환한 오류 메시지 State
+     */
+    const [serverMessage, setServerMessage] = useState<string | undefined>(
+        undefined,
+    );
 
     // 오류 표시 처리 함수
     const handleBadRequest = (status: BadRequestType) => {
@@ -99,12 +107,18 @@ export default function PasswordResetForm({ token }: { token: string }) {
                 <BadRequest message="비밀번호를 입력하세요." />
             ) : badRequest === "notMatch" ? (
                 <BadRequest message="두 비밀번호가 일치하지 않습니다." />
+            ) : serverMessage !== undefined ? (
+                <BadRequest message={serverMessage} />
             ) : undefined}
 
             {/* 비밀번호 재설정 폼 */}
             <Form
                 className="space-y-4"
                 action={async (formData) => {
+                    // 이전 오류 표시 초기화
+                    handleBadRequest(undefined);
+                    setServerMessage(undefined);
+
                     // 요청 전송
                     const result = await handleSubmit(
                         formData,
@@ -115,8 +129,9 @@ export default function PasswordResetForm({ token }: { token: string }) {
                     // 성공 시 페이지 이동
                     if (result.ok) {
                         router.push("/reset-pw/success?type=reset-success");
-                    } else {
-                        handleBadRequest("missing");
+                    } else if (result.message) {
+                        // 서버 오류 메시지 표시 (검증 실패는 handleBadRequest 에서 처리됨)
+                        setServerMessage(result.message);
                     }
                 }}
             >

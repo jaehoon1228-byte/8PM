@@ -16,21 +16,18 @@ export async function POST(request: Request) {
         const reqCompanyId = Number(body.companyId);
         const reqEmployeeId = Number(body.employeeId);
 
-        let targetUser = db.users.find(
+        const targetUser = db.users.find(
             (u) =>
                 u.companyId === reqCompanyId &&
                 u.employeeId === reqEmployeeId,
         );
 
-        if (!targetUser) {
-            targetUser = db.users.find(
-                (u) => u.employeeId === reqEmployeeId,
+        // 계정이 없거나 비밀번호가 일치하지 않으면 401
+        if (!targetUser || targetUser.password !== body.password) {
+            return NextResponse.json(
+                { message: "회사일련번호, 사원번호 또는 비밀번호가 올바르지 않습니다." },
+                { status: 401 },
             );
-        }
-
-        if (!targetUser) {
-            targetUser =
-                db.users.find((u) => u.role === "ROLE_MANAGER") ?? db.users[0];
         }
 
         const identity = `${targetUser.companyId}_${targetUser.employeeId}`;

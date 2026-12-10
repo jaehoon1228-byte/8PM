@@ -52,7 +52,7 @@ export default function SettingsModal({
 }: SettingsModalProps) {
     const router = useRouter();
     const [view, setView] = useState<SettingsView>("main");
-    const [notifications, setNotifications] = useState(true);
+    const [notifications, setNotifications] = useState(false);
     const [theme, setTheme] = useState<ThemeMode>(ThemeMode.Light);
 
     // 2-2 보안 탭 상태
@@ -133,8 +133,14 @@ export default function SettingsModal({
 
     const handleLogout = async () => {
         // if (!confirm("정말 로그아웃 하시겠습니까?")) return;
-        await logout();
-        router.push("/login");
+        try {
+            await logout();
+        } catch (error) {
+            // 로컬 상태는 logout 내부에서 이미 정리되므로 오류를 기록하고 로그인 페이지로 이동
+            console.error("로그아웃 요청 실패:", error);
+        } finally {
+            router.push("/login");
+        }
     };
 
     const roleLabel = formatRoleLabel(userInfo?.role);
