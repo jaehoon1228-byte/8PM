@@ -10,7 +10,7 @@ describe("DELETE /api/v1/files/delete/[fileId]", () => {
         vi.spyOn(console, "log").mockImplementation(() => {});
     });
 
-    it("삭제 대상 fileId 와 삭제 완료 메시지를 반환한다", async () => {
+    it("삭제 대상 fileId 와 삭제 완료 메시지를 반환하는가?", async () => {
         const res = await DELETE(
             createRequest(`/api/v1/files/delete/${FILE_ID}`, {
                 method: "DELETE",
@@ -26,7 +26,7 @@ describe("DELETE /api/v1/files/delete/[fileId]", () => {
         );
     });
 
-    it("삭제 시각을 ZonedDateTime 문자열로 포함한다", async () => {
+    it("삭제 시각을 ZonedDateTime 문자열로 포함하는가?", async () => {
         const res = await DELETE(
             createRequest(`/api/v1/files/delete/${FILE_ID}`, {
                 method: "DELETE",
@@ -38,7 +38,7 @@ describe("DELETE /api/v1/files/delete/[fileId]", () => {
         expect(body.deletedAt).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/);
     });
 
-    it("삭제 요청을 로그에 남긴다", async () => {
+    it("삭제 요청을 로그에 남기는가?", async () => {
         await DELETE(
             createRequest(`/api/v1/files/delete/${FILE_ID}`, {
                 method: "DELETE",

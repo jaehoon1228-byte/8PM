@@ -59,7 +59,7 @@ describe("PasswordResetForm", () => {
         resetNavigationMocks();
     });
 
-    it("비밀번호를 입력하지 않으면 안내를 표시하고 요청을 보내지 않는다", async () => {
+    it("비밀번호를 입력하지 않으면 안내를 표시하고 요청을 보내지 않는가?", async () => {
         const fetchMock = stubFetch();
         submitForm("", "");
 
@@ -68,7 +68,7 @@ describe("PasswordResetForm", () => {
         expect(routerMock.push).not.toHaveBeenCalled();
     });
 
-    it("두 비밀번호가 다르면 불일치 안내를 표시하고 요청을 보내지 않는다", async () => {
+    it("두 비밀번호가 다르면 불일치 안내를 표시하고 요청을 보내지 않는가?", async () => {
         const fetchMock = stubFetch();
         submitForm("Password1!", "Password2!");
 
@@ -78,7 +78,7 @@ describe("PasswordResetForm", () => {
         expect(fetchMock).not.toHaveBeenCalled();
     });
 
-    it("성공하면 토큰과 새 비밀번호를 보내고 성공 페이지로 이동한다", async () => {
+    it("성공하면 토큰과 새 비밀번호를 보내고 성공 페이지로 이동하는가?", async () => {
         const fetchMock = stubFetch();
         let captured:
             { method: string; path: string; body: unknown } | undefined;
@@ -107,7 +107,7 @@ describe("PasswordResetForm", () => {
         });
     });
 
-    it("서버가 400 을 반환하면 서버 메시지를 그대로 표시한다", async () => {
+    it("서버가 400 을 반환하면 서버 메시지를 그대로 표시하는가?", async () => {
         const fetchMock = stubFetch();
         fetchMock.mockResolvedValue(
             textResponse("비밀번호 형식이 올바르지 않습니다.", { status: 400 }),
@@ -123,7 +123,7 @@ describe("PasswordResetForm", () => {
         expect(routerMock.push).not.toHaveBeenCalled();
     });
 
-    it("서버 메시지가 비어 있으면 기본 문구를 표시한다", async () => {
+    it("서버 메시지가 비어 있으면 기본 문구를 표시하는가?", async () => {
         const fetchMock = stubFetch();
         fetchMock.mockResolvedValue(textResponse("", { status: 400 }));
         submitForm("Password1!", "Password1!");
@@ -133,7 +133,7 @@ describe("PasswordResetForm", () => {
         ).toBeTruthy();
     });
 
-    it("이전 검증 오류가 남아 있어도 새 서버 오류 메시지로 교체된다", async () => {
+    it("이전 검증 오류가 남아 있어도 새 서버 오류 메시지로 교체되는가?", async () => {
         const fetchMock = stubFetch();
         fetchMock.mockResolvedValue(
             textResponse("토큰이 만료되었습니다.", { status: 400 }),

@@ -13,7 +13,7 @@ describe("GET /api/v1/users/me", () => {
         resetMockDb();
     });
 
-    it("인증 헤더의 사용자 정보를 UserInfoResponseDTO 형식으로 반환한다", async () => {
+    it("인증 헤더의 사용자 정보를 UserInfoResponseDTO 형식으로 반환하는가?", async () => {
         const res = await GET(
             createRequest("/api/v1/users/me", { auth: SEED_USERS.master }),
         );
@@ -36,7 +36,7 @@ describe("GET /api/v1/users/me", () => {
         });
     });
 
-    it("응답에는 비밀번호가 포함되지 않는다", async () => {
+    it("응답에는 비밀번호가 포함되지 않는가?", async () => {
         const res = await GET(
             createRequest("/api/v1/users/me", { auth: SEED_USERS.user }),
         );
@@ -45,7 +45,7 @@ describe("GET /api/v1/users/me", () => {
         expect(body).not.toHaveProperty("password");
     });
 
-    it("하위관리자 인증 시 하위관리자 정보를 반환한다", async () => {
+    it("하위관리자 인증 시 하위관리자 정보를 반환하는가?", async () => {
         const res = await GET(
             createRequest("/api/v1/users/me", { auth: SEED_USERS.user }),
         );
@@ -55,7 +55,7 @@ describe("GET /api/v1/users/me", () => {
         expect(body.role).toBe("ROLE_USER");
     });
 
-    it("인증 정보가 없으면 기본 관리자(ROLE_MANAGER) 정보를 반환한다", async () => {
+    it("인증 정보가 없으면 기본 관리자(ROLE_MANAGER) 정보를 반환하는가?", async () => {
         const res = await GET(createRequest("/api/v1/users/me"));
         const body = await res.json();
 

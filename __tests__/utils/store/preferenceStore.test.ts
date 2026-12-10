@@ -10,25 +10,25 @@ describe("preferenceStore", () => {
     });
 
     describe("기본값과 변경", () => {
-        it("기본값은 라이트 모드, 알림 꺼짐, 로그인 시각 없음이다", () => {
+        it("기본값이 '라이트 모드, 알림 꺼짐, 로그인 시각 없음'인가?", () => {
             expect(INITIAL.theme).toBe(ThemeMode.Light);
             expect(INITIAL.notifications).toBe(false);
             expect(INITIAL.lastLoginAt).toBeNull();
         });
 
-        it("setTheme 으로 테마를 바꾼다", () => {
+        it("setTheme 으로 테마를 바꾸는가?", () => {
             usePreferenceStore.getState().setTheme(ThemeMode.Dark);
 
             expect(usePreferenceStore.getState().theme).toBe(ThemeMode.Dark);
         });
 
-        it("setNotifications 로 알림 사용 여부를 바꾼다", () => {
+        it("setNotifications 로 알림 사용 여부를 바꾸는가?", () => {
             usePreferenceStore.getState().setNotifications(true);
 
             expect(usePreferenceStore.getState().notifications).toBe(true);
         });
 
-        it("setLastLoginAt 으로 로그인 시각을 저장한다", () => {
+        it("setLastLoginAt 으로 로그인 시각을 저장하는가?", () => {
             const at = Temporal.ZonedDateTime.from(
                 "2026-01-01T09:00:00+09:00[Asia/Seoul]",
             );
@@ -42,7 +42,7 @@ describe("preferenceStore", () => {
     });
 
     describe("localStorage 저장 포맷 (partialize)", () => {
-        it("로그인 시각은 문자열로 저장되고 테마와 알림 설정도 함께 저장된다", () => {
+        it("로그인 시각은 문자열로 저장되고 테마와 알림 설정도 함께 저장되는가?", () => {
             const at = Temporal.ZonedDateTime.from(
                 "2026-01-01T09:00:00+09:00[Asia/Seoul]",
             );
@@ -66,7 +66,7 @@ describe("preferenceStore", () => {
     });
 
     describe("rehydrate (merge)", () => {
-        it("저장된 값을 복원하고 로그인 시각은 ZonedDateTime 으로 되돌린다", async () => {
+        it("저장된 값을 복원하고 로그인 시각은 ZonedDateTime 으로 되돌리는가?", async () => {
             const at = "2026-01-01T09:00:00+09:00[Asia/Seoul]";
             localStorage.setItem(
                 "mes-preferences",
@@ -89,7 +89,7 @@ describe("preferenceStore", () => {
             expect(state.lastLoginAt?.toString()).toBe(at);
         });
 
-        it("저장된 값이 없으면 기본값을 유지한다", async () => {
+        it("저장된 값이 없으면 기본값을 유지하는가?", async () => {
             await usePreferenceStore.persist.rehydrate();
 
             expect(usePreferenceStore.getState().theme).toBe(ThemeMode.Light);
@@ -97,7 +97,7 @@ describe("preferenceStore", () => {
             expect(usePreferenceStore.getState().lastLoginAt).toBeNull();
         });
 
-        it("로그인 시각 형식이 잘못되면 null 로 복원한다", async () => {
+        it("로그인 시각 형식이 잘못되면 null 로 복원하는가?", async () => {
             localStorage.setItem(
                 "mes-preferences",
                 JSON.stringify({

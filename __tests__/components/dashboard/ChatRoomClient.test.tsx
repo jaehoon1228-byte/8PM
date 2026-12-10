@@ -118,7 +118,7 @@ describe("ChatRoomClient", () => {
     });
 
     describe("새 채팅 전송", () => {
-        it("임시 ID 로 보여준 뒤 서버 ID 로 승격하고 URL 과 사이드바를 갱신한다", async () => {
+        it("임시 ID 로 보여준 뒤 서버 ID 로 승격하고 URL 과 사이드바를 갱신하는가?", async () => {
             vi.mocked(createChatSession).mockResolvedValue({
                 id: "new-uuid",
                 title: "서버 제목",
@@ -159,7 +159,7 @@ describe("ChatRoomClient", () => {
             expect(sendingChatId).toBeNull();
         });
 
-        it("세션 생성에 실패하면 임시 메시지를 롤백하고 에러 처리를 위임한다", async () => {
+        it("세션 생성에 실패하면 임시 메시지를 롤백하고 에러 처리를 위임하는가?", async () => {
             const error = createHttpError(500, { message: "서버 오류" });
             vi.mocked(createChatSession).mockRejectedValue(error);
             const shell = createShell();
@@ -181,7 +181,7 @@ describe("ChatRoomClient", () => {
             expect(screen.queryByText("실패할 질문")).toBeNull();
         });
 
-        it("제목 길이 제한(50자)과 같은 첫 질문은 잘리지 않고 그대로 전송한다", async () => {
+        it("제목 길이 제한(50자)과 같은 첫 질문은 잘리지 않고 그대로 전송하는가?", async () => {
             const question = "가".repeat(50);
             vi.mocked(createChatSession).mockResolvedValue({
                 id: "new-uuid",
@@ -200,7 +200,7 @@ describe("ChatRoomClient", () => {
             expect(createChatSession).toHaveBeenCalledWith(question);
         });
 
-        it("제목 길이 제한(50자)을 넘는 첫 질문은 제목만 잘라 보내고 질문 원문은 그대로 사용한다", async () => {
+        it("제목 길이 제한(50자)을 넘는 첫 질문은 제목만 잘라 보내고 질문 원문은 그대로 사용하는가?", async () => {
             const question = "나".repeat(60);
             vi.mocked(createChatSession).mockResolvedValue({
                 id: "new-uuid",
@@ -224,7 +224,7 @@ describe("ChatRoomClient", () => {
             expect(screen.getByText(question)).toBeDefined();
         });
 
-        it("제목을 자를 때 이모지(서로게이트 쌍)가 걸치면 통째로 제외하고 쪼개지 않는다", async () => {
+        it("제목을 자를 때 이모지(서로게이트 쌍)가 걸치면 통째로 제외하고 쪼개지 않는가?", async () => {
             // 49 코드 단위 + 이모지(2 코드 단위) = 51 이므로 이모지는 제목에서 제외
             const question = `${"a".repeat(49)}😀b`;
             vi.mocked(createChatSession).mockResolvedValue({
@@ -249,7 +249,7 @@ describe("ChatRoomClient", () => {
     });
 
     describe("기존 채팅 전송", () => {
-        it("기존 대화방에 질문을 보내고 답변을 화면에 추가한다", async () => {
+        it("기존 대화방에 질문을 보내고 답변을 화면에 추가하는가?", async () => {
             vi.mocked(askToLlm).mockResolvedValue(
                 createBotMessage("후속 답변"),
             );
@@ -268,7 +268,7 @@ describe("ChatRoomClient", () => {
             expect(screen.getByText("후속 질문")).toBeDefined();
         });
 
-        it("답변 요청이 실패하면 오류 안내 메시지를 추가하고 질문은 유지한다", async () => {
+        it("답변 요청이 실패하면 오류 안내 메시지를 추가하고 질문은 유지하는가?", async () => {
             const error = createHttpError(500);
             vi.mocked(askToLlm).mockRejectedValue(error);
             window.history.replaceState(null, "", "/chat/chat-1");
@@ -294,7 +294,7 @@ describe("ChatRoomClient", () => {
             ).toHaveLength(2);
         });
 
-        it("세션 만료로 판단되면 오류 안내 메시지를 추가하지 않는다", async () => {
+        it("세션 만료로 판단되면 오류 안내 메시지를 추가하지 않는가?", async () => {
             vi.mocked(askToLlm).mockRejectedValue(createHttpError(401));
             window.history.replaceState(null, "", "/chat/chat-1");
             setMockPathname("/chat/chat-1");
@@ -320,7 +320,7 @@ describe("ChatRoomClient", () => {
             ).toBeNull();
         });
 
-        it("답변을 기다리는 동안 다시 Enter 를 눌러도 질문을 한 번만 보낸다", async () => {
+        it("답변을 기다리는 동안 다시 Enter 를 눌러도 질문을 한 번만 보내는가?", async () => {
             vi.mocked(askToLlm).mockReturnValue(new Promise(() => {}));
             window.history.replaceState(null, "", "/chat/chat-1");
             setMockPathname("/chat/chat-1");
@@ -340,7 +340,7 @@ describe("ChatRoomClient", () => {
     });
 
     describe("다른 화면에 있을 때 답변 알림", () => {
-        it("다른 탭이나 창에 있으면 알림을 보내고 답변 배너 상태를 저장한다", async () => {
+        it("다른 탭이나 창에 있으면 알림을 보내고 답변 배너 상태를 저장하는가?", async () => {
             vi.mocked(askToLlm).mockResolvedValue(
                 createBotMessage("A라인 가동률은 92%입니다."),
             );
@@ -367,7 +367,7 @@ describe("ChatRoomClient", () => {
             });
         });
 
-        it("배너 미리보기는 줄바꿈을 공백으로 바꾸고 75자까지만 보여준다", async () => {
+        it("배너 미리보기는 줄바꿈을 공백으로 바꾸고 75자까지만 보여주는가?", async () => {
             const longAnswer = `첫 줄\n${"가".repeat(100)}`;
             vi.mocked(askToLlm).mockResolvedValue(createBotMessage(longAnswer));
             window.history.replaceState(null, "", "/chat/chat-1");
@@ -390,7 +390,7 @@ describe("ChatRoomClient", () => {
             expect(preview).toBe(`첫 줄 ${"가".repeat(100)}`.slice(0, 75));
         });
 
-        it("알림 설정이 꺼져 있으면 배너와 알림을 만들지 않는다", async () => {
+        it("알림 설정이 꺼져 있으면 배너와 알림을 만들지 않는가?", async () => {
             vi.mocked(getPreferences).mockReturnValue({
                 darkMode: ThemeMode.Light,
                 notifications: false,
@@ -411,7 +411,7 @@ describe("ChatRoomClient", () => {
             expect(useChatRuntimeStore.getState().replyBanner).toBeNull();
         });
 
-        it("대화방을 보고 있으면 배너를 만들지 않는다", async () => {
+        it("대화방을 보고 있으면 배너를 만들지 않는가?", async () => {
             vi.mocked(askToLlm).mockResolvedValue(createBotMessage("답변"));
             window.history.replaceState(null, "", "/chat/chat-1");
             setMockPathname("/chat/chat-1");
@@ -427,7 +427,7 @@ describe("ChatRoomClient", () => {
             expect(useChatRuntimeStore.getState().replyBanner).toBeNull();
         });
 
-        it("다른 경로에 있으면 대화방을 보고 있어도 배너를 만든다", async () => {
+        it("다른 경로에 있으면 대화방을 보고 있어도 배너를 만드는가?", async () => {
             vi.mocked(askToLlm).mockResolvedValue(createBotMessage("답변"));
             // 현재 주소가 대화방 경로가 아니면 떠나 있는 것으로 판단
             renderRoom(createShell(), {
@@ -444,7 +444,7 @@ describe("ChatRoomClient", () => {
             );
         });
 
-        it("탭이 숨겨져 있으면 대화방을 보고 있어도 배너를 만든다", async () => {
+        it("탭이 숨겨져 있으면 대화방을 보고 있어도 배너를 만드는가?", async () => {
             vi.mocked(askToLlm).mockResolvedValue(createBotMessage("답변"));
             window.history.replaceState(null, "", "/chat/chat-1");
             setMockPathname("/chat/chat-1");
@@ -465,7 +465,7 @@ describe("ChatRoomClient", () => {
             );
         });
 
-        it("설정창이 열려 있으면 대화방을 보고 있어도 배너를 만든다", async () => {
+        it("설정창이 열려 있으면 대화방을 보고 있어도 배너를 만드는가?", async () => {
             vi.mocked(askToLlm).mockResolvedValue(createBotMessage("답변"));
             window.history.replaceState(null, "", "/chat/chat-1");
             setMockPathname("/chat/chat-1");
@@ -485,7 +485,7 @@ describe("ChatRoomClient", () => {
     });
 
     describe("질문 중복 표시 (서버 내역과 런타임 메시지 병합)", () => {
-        it("이전에 같은 질문이 있어도 새로 보낸 질문 말풍선은 표시한다", () => {
+        it("이전에 같은 질문이 있어도 새로 보낸 질문 말풍선은 표시하는가?", () => {
             seedRuntime("chat-1", [
                 {
                     id: "user-1",
@@ -515,7 +515,7 @@ describe("ChatRoomClient", () => {
             expect(screen.getAllByText("같은 질문")).toHaveLength(2);
         });
 
-        it("서버 내역이 오차 범위(60초)보다 2분 이상 이르면 같은 질문으로 보지 않는다", () => {
+        it("서버 내역이 오차 범위(60초)보다 2분 이상 이르면 같은 질문으로 보지 않는가?", () => {
             seedRuntime("chat-1", [
                 {
                     id: "user-1",
@@ -539,7 +539,7 @@ describe("ChatRoomClient", () => {
             expect(screen.getAllByText("반복 질문")).toHaveLength(2);
         });
 
-        it("서버에 저장된 사본은 같은 질문의 런타임 메시지 중복을 제거한다", () => {
+        it("서버에 저장된 사본은 같은 질문의 런타임 메시지 중복을 제거하는가?", () => {
             seedRuntime("chat-1", [
                 {
                     id: "user-2",
@@ -563,7 +563,7 @@ describe("ChatRoomClient", () => {
             expect(screen.getAllByText("방금 질문")).toHaveLength(1);
         });
 
-        it("서버 사본 1건은 같은 질문의 런타임 메시지 2건 중 1건만 상쇄한다", () => {
+        it("서버 사본 1건은 같은 질문의 런타임 메시지 2건 중 1건만 상쇄하는가?", () => {
             seedRuntime("chat-1", [
                 {
                     id: "user-3",
@@ -594,7 +594,7 @@ describe("ChatRoomClient", () => {
             expect(screen.getAllByText("중복 질문")).toHaveLength(2);
         });
 
-        it("시각을 해석할 수 없으면 텍스트만 비교해 중복을 제거한다", () => {
+        it("시각을 해석할 수 없으면 텍스트만 비교해 중복을 제거하는가?", () => {
             seedRuntime("chat-1", [
                 {
                     id: "user-5",

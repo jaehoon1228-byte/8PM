@@ -10,7 +10,7 @@ describe("DELETE /api/v1/chat/sessions/[sessionId]", () => {
         vi.spyOn(console, "log").mockImplementation(() => {});
     });
 
-    it("대화방 삭제에 성공하면 200 과 삭제 문구를 반환한다", async () => {
+    it("대화방 삭제에 성공하면 200 과 삭제 문구를 반환하는가?", async () => {
         const res = await DELETE(
             createRequest(`/api/v1/chat/sessions/${SESSION_ID}`, {
                 method: "DELETE",
@@ -22,7 +22,7 @@ describe("DELETE /api/v1/chat/sessions/[sessionId]", () => {
         expect(await res.text()).toBe("삭제되었습니다.");
     });
 
-    it("삭제 대상 sessionId 를 로그에 남긴다", async () => {
+    it("삭제 대상 sessionId 를 로그에 남기는가?", async () => {
         await DELETE(
             createRequest(`/api/v1/chat/sessions/${SESSION_ID}`, {
                 method: "DELETE",

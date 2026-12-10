@@ -41,7 +41,7 @@ describe("app/reset-pw/page.tsx", () => {
         vi.clearAllMocks();
     });
 
-    it("토큰이 없으면 재설정 메일 요청 폼을 반환하고 토큰 검증을 하지 않는다", async () => {
+    it("토큰이 없으면 재설정 메일 요청 폼을 반환하고 토큰 검증을 하지 않는가?", async () => {
         const fetchMock = stubFetch();
 
         const element = await renderPage({});
@@ -50,13 +50,13 @@ describe("app/reset-pw/page.tsx", () => {
         expect(fetchMock).not.toHaveBeenCalled();
     });
 
-    it("토큰이 배열이면 재설정 메일 요청 폼을 반환한다", async () => {
+    it("토큰이 배열이면 재설정 메일 요청 폼을 반환하는가?", async () => {
         const element = await renderPage({ token: ["a", "b"] });
 
         expect(element.type).toBe(PasswordResetRequestForm);
     });
 
-    it("유효한 토큰이면 토큰을 props 로 넘긴 재설정 폼을 반환한다", async () => {
+    it("유효한 토큰이면 토큰을 props 로 넘긴 재설정 폼을 반환하는가?", async () => {
         const fetchMock = stubFetch();
         fetchMock.mockResolvedValue(emptyResponse(200));
 
@@ -66,7 +66,7 @@ describe("app/reset-pw/page.tsx", () => {
         expect(element.props).toEqual({ token: "valid-token" });
     });
 
-    it("토큰을 URL 인코딩하여 검증 API 를 호출한다", async () => {
+    it("토큰을 URL 인코딩하여 검증 API 를 호출하는가?", async () => {
         const fetchMock = stubFetch();
         fetchMock.mockResolvedValue(emptyResponse(200));
 
@@ -77,7 +77,7 @@ describe("app/reset-pw/page.tsx", () => {
         expect(url).toBe("http://api.test/api/v1/password/token/a%2Fb%3Fc");
     });
 
-    it("백엔드가 404 를 반환하면 notFound 로 처리한다", async () => {
+    it("백엔드가 404 를 반환하면 notFound 로 처리하는가?", async () => {
         const fetchMock = stubFetch();
         fetchMock.mockRejectedValue(createHttpError(404));
 
@@ -86,7 +86,7 @@ describe("app/reset-pw/page.tsx", () => {
         );
     });
 
-    it("404 가 아닌 오류는 그대로 다시 던진다", async () => {
+    it("404 가 아닌 오류는 그대로 다시 던지는가?", async () => {
         const fetchMock = stubFetch();
         fetchMock.mockRejectedValue(createHttpError(500));
 

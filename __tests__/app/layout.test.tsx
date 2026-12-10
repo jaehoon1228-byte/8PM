@@ -51,12 +51,12 @@ describe("app/layout.tsx", () => {
         vi.unstubAllEnvs();
     });
 
-    it("메타데이터 제목과 설명을 정의한다", () => {
+    it("메타데이터 제목과 설명을 정의하는가?", () => {
         expect(metadata.title).toBe("MES AI ChatBot");
         expect(metadata.description).toContain("제조실행시스템(MES)");
     });
 
-    it("lang 이 ko 인 html 루트를 반환한다", () => {
+    it("lang 이 ko 인 html 루트를 반환하는가?", () => {
         const html = renderLayout();
 
         expect(html.type).toBe("html");
@@ -64,7 +64,7 @@ describe("app/layout.tsx", () => {
         expect(html.props.suppressHydrationWarning).toBe(true);
     });
 
-    it("children 을 body 안에 렌더링한다", () => {
+    it("children 을 body 안에 렌더링하는가?", () => {
         const html = renderLayout();
         const bodies = findElements(html, (el) => el.type === "body");
 
@@ -73,7 +73,7 @@ describe("app/layout.tsx", () => {
         expect(main).toHaveLength(1);
     });
 
-    it("테마 복원용 인라인 스크립트를 head 에 포함한다", () => {
+    it("테마 복원용 인라인 스크립트를 head 에 포함하는가?", () => {
         const html = renderLayout();
         const scripts = findElements(html, (el) => el.type === "script");
         const themeScript = scripts.find((el) =>
@@ -94,7 +94,7 @@ describe("app/layout.tsx", () => {
         ).toContain('classList.add("dark")');
     });
 
-    it("Pretendard 폰트 스타일시트 링크를 포함한다", () => {
+    it("Pretendard 폰트 스타일시트 링크를 포함하는가?", () => {
         const html = renderLayout();
         const links = findElements(html, (el) => el.type === "link");
 
@@ -103,7 +103,7 @@ describe("app/layout.tsx", () => {
         ).toBe(true);
     });
 
-    it("개발 환경에서는 React DevTools 등록 스크립트를 포함한다", () => {
+    it("개발 환경에서는 React DevTools 등록 스크립트를 포함하는가?", () => {
         vi.stubEnv("NODE_ENV", "development");
 
         const html = renderLayout();
@@ -120,7 +120,7 @@ describe("app/layout.tsx", () => {
         ).toBe(true);
     });
 
-    it("운영 환경에서는 React DevTools 등록 스크립트를 포함하지 않는다", () => {
+    it("운영 환경에서는 React DevTools 등록 스크립트를 포함하지 않는가?", () => {
         vi.stubEnv("NODE_ENV", "production");
 
         const html = renderLayout();

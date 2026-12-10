@@ -21,7 +21,7 @@ describe("POST /api/v1/login", () => {
         resetMockDb();
     });
 
-    it("올바른 회사일련번호, 사원번호, 비밀번호면 200 과 Authorization 헤더를 반환한다", async () => {
+    it("올바른 회사일련번호, 사원번호, 비밀번호면 200 과 Authorization 헤더를 반환하는가?", async () => {
         const res = await login({
             companyId: SEED_USERS.user.companyId,
             employeeId: SEED_USERS.user.employeeId,
@@ -36,7 +36,7 @@ describe("POST /api/v1/login", () => {
         expect(body.refreshToken).toMatch(/^mock-refresh-10_20260101-/);
     });
 
-    it("비밀번호가 틀리면 401 을 반환한다", async () => {
+    it("비밀번호가 틀리면 401 을 반환하는가?", async () => {
         const res = await login({
             companyId: SEED_USERS.user.companyId,
             employeeId: SEED_USERS.user.employeeId,
@@ -48,7 +48,7 @@ describe("POST /api/v1/login", () => {
         expect(await res.json()).toHaveProperty("message");
     });
 
-    it("존재하지 않는 계정이면 401 을 반환하며 임의 계정으로 대체하지 않는다", async () => {
+    it("존재하지 않는 계정이면 401 을 반환하며 임의 계정으로 대체하지 않는가?", async () => {
         const res = await login({
             companyId: 99,
             employeeId: 19990000,
@@ -59,7 +59,7 @@ describe("POST /api/v1/login", () => {
         expect(res.headers.get("Authorization")).toBeNull();
     });
 
-    it("다른 회사의 사원번호로 요청하면 401 을 반환한다 (사원번호 단독 fallback 없음)", async () => {
+    it("다른 회사의 사원번호로 요청하면 401 을 반환하는가?", async () => {
         const res = await login({
             companyId: 99,
             employeeId: SEED_USERS.user.employeeId,

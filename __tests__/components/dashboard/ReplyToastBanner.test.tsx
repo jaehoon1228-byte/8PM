@@ -11,7 +11,7 @@ const BANNER: ReplyBanner = {
 };
 
 describe("ReplyToastBanner", () => {
-    it("배너가 null 이면 아무것도 렌더링하지 않는다", () => {
+    it("배너가 null 이면 아무것도 렌더링하지 않는가?", () => {
         const { container } = render(
             <ReplyToastBanner
                 banner={null}
@@ -23,7 +23,7 @@ describe("ReplyToastBanner", () => {
         expect(container.innerHTML).toBe("");
     });
 
-    it("대화방 제목과 답변 미리보기를 보여준다", () => {
+    it("대화방 제목과 답변 미리보기를 보여주는가?", () => {
         render(
             <ReplyToastBanner
                 banner={BANNER}
@@ -36,7 +36,7 @@ describe("ReplyToastBanner", () => {
         expect(screen.getByText("A라인 가동률은 92%입니다.")).toBeDefined();
     });
 
-    it("배너 본문을 클릭하면 해당 대화방 ID 로 onSelectSession 을 호출한다", () => {
+    it("배너 본문을 클릭하면 해당 대화방 ID 로 onSelectSession 을 호출하는가?", () => {
         const onSelectSession = vi.fn();
         const onDismiss = vi.fn();
         render(
@@ -53,7 +53,7 @@ describe("ReplyToastBanner", () => {
         expect(onDismiss).not.toHaveBeenCalled();
     });
 
-    it("닫기 버튼을 누르면 onDismiss 만 호출한다", () => {
+    it("닫기 버튼을 누르면 onDismiss 만 호출하는가?", () => {
         const onSelectSession = vi.fn();
         const onDismiss = vi.fn();
         render(

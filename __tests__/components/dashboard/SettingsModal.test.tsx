@@ -70,7 +70,7 @@ describe("SettingsModal", () => {
         resetNavigationMocks();
     });
 
-    it("isOpen 이 false 면 아무것도 렌더링하지 않는다", () => {
+    it("isOpen 이 false 면 아무것도 렌더링하지 않는가?", () => {
         const { container } = render(
             <SettingsModal
                 isOpen={false}
@@ -82,7 +82,7 @@ describe("SettingsModal", () => {
         expect(container.innerHTML).toBe("");
     });
 
-    it("알림 설정이 꺼져 있으면 토글이 활성 스타일이 아니다 (기본 OFF)", () => {
+    it("알림 설정이 꺼져 있으면 토글이 활성 스타일이 아닌가?", () => {
         renderModal();
 
         expect(getNotificationToggle().className).not.toContain(
@@ -90,7 +90,7 @@ describe("SettingsModal", () => {
         );
     });
 
-    it("알림 토글을 누르면 설정을 저장하고 권한 상태를 갱신한다", async () => {
+    it("알림 토글을 누르면 설정을 저장하고 권한 상태를 갱신하는가?", async () => {
         renderModal();
 
         fireEvent.click(getNotificationToggle());
@@ -101,7 +101,7 @@ describe("SettingsModal", () => {
         expect(getNotificationToggle().className).toContain("bg-indigo-600");
     });
 
-    it("로그아웃에 성공하면 로그아웃 후 로그인 페이지로 이동한다", async () => {
+    it("로그아웃에 성공하면 로그아웃 후 로그인 페이지로 이동하는가?", async () => {
         vi.mocked(logout).mockResolvedValue(undefined);
         renderModal();
 
@@ -115,7 +115,7 @@ describe("SettingsModal", () => {
         expect(logout).toHaveBeenCalledTimes(1);
     });
 
-    it("로그아웃이 실패하면 오류를 기록하고 로그인 페이지로 이동한다", async () => {
+    it("로그아웃이 실패하면 오류를 기록하고 로그인 페이지로 이동하는가?", async () => {
         const error = new Error("network");
         const consoleError = vi
             .spyOn(console, "error")

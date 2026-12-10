@@ -37,7 +37,7 @@ describe("POST /api/v1/chat/sessions/[sessionId]/ask", () => {
         vi.spyOn(console, "log").mockImplementation(() => {});
     });
 
-    it("질문에 대한 AI 답변을 assistant 메시지 형식으로 반환한다", async () => {
+    it("질문에 대한 AI 답변을 assistant 메시지 형식으로 반환하는가?", async () => {
         const body = await ask("공정 불량률 알려줘", SEED_USERS.manager);
 
         expect(body.role).toBe("assistant");
@@ -48,7 +48,7 @@ describe("POST /api/v1/chat/sessions/[sessionId]/ask", () => {
         expect(body.message).toContain('"공정 불량률 알려줘" 질문에 대해');
     });
 
-    it("답변에는 같은 회사의 공용 파일 수와 본인 개인 파일 수를 표시한다", async () => {
+    it("답변에는 같은 회사의 공용 파일 수와 본인 개인 파일 수를 표시하는가?", async () => {
         const db = getMockDb();
         const sharedCount = db.files.filter(
             (f) => f.companyId === 10 && f.shared,
@@ -66,7 +66,7 @@ describe("POST /api/v1/chat/sessions/[sessionId]/ask", () => {
         expect(body.message).toContain(`개인 문서(${personalCount}건)`);
     });
 
-    it("다른 사원의 개인 파일은 답변 근거에 포함하지 않는다", async () => {
+    it("다른 사원의 개인 파일은 답변 근거에 포함하지 않는가?", async () => {
         const body = await ask("질문", SEED_USERS.user);
         const others = getMockDb().files.filter(
             (f) => !f.shared && f.employeeId !== SEED_USERS.user.employeeId,
@@ -77,7 +77,7 @@ describe("POST /api/v1/chat/sessions/[sessionId]/ask", () => {
         }
     });
 
-    it("다른 회사의 공용 파일은 답변 근거에 포함하지 않는다", async () => {
+    it("다른 회사의 공용 파일은 답변 근거에 포함하지 않는가?", async () => {
         const body = await ask("질문", SEED_USERS.manager);
         const foreignShared = getMockDb().files.filter(
             (f) => f.shared && f.companyId !== 10,
@@ -88,13 +88,13 @@ describe("POST /api/v1/chat/sessions/[sessionId]/ask", () => {
         }
     });
 
-    it("질문 본문이 없으면 기본 질문 문구를 사용한다", async () => {
+    it("질문 본문이 없으면 기본 질문 문구를 사용하는가?", async () => {
         const body = await ask(undefined, SEED_USERS.manager);
 
         expect(body.message).toContain('"질문 내용 없음" 질문에 대해');
     });
 
-    it("인증하지 않으면 기본 관리자 기준으로 답변한다", async () => {
+    it("인증하지 않으면 기본 관리자 기준으로 답변하는가?", async () => {
         const res = await POST(
             createRequest(`/api/v1/chat/sessions/${SESSION_ID}/ask`, {
                 method: "POST",

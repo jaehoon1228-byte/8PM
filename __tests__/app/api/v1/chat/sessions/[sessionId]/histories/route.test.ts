@@ -28,28 +28,28 @@ describe("GET /api/v1/chat/sessions/[sessionId]/histories", () => {
         vi.spyOn(console, "log").mockImplementation(() => {});
     });
 
-    it("사용자 질문과 AI 답변 두 건을 순서대로 반환한다", async () => {
+    it("사용자 질문과 AI 답변 두 건을 순서대로 반환하는가?", async () => {
         const histories = await fetchHistories();
 
         expect(histories).toHaveLength(2);
         expect(histories.map((h) => h.role)).toEqual(["user", "assistant"]);
     });
 
-    it("chatId 는 세션 ID 를 포함한 고정 형식이다", async () => {
+    it("chatId 는 세션 ID 를 포함한 고정 형식인가?", async () => {
         const histories = await fetchHistories();
 
         expect(histories[0].chatId).toBe(`hist-1-${SESSION_ID}`);
         expect(histories[1].chatId).toBe(`hist-2-${SESSION_ID}`);
     });
 
-    it("질문과 답변 본문을 포함한다", async () => {
+    it("질문과 답변 본문을 포함하는가?", async () => {
         const histories = await fetchHistories();
 
         expect(histories[0].message).toContain("불량률");
         expect(histories[1].message).toContain("0.18%");
     });
 
-    it("답변은 질문보다 10초 뒤의 시각으로 기록된다", async () => {
+    it("답변은 질문보다 10초 뒤의 시각으로 기록되는가?", async () => {
         const [question, answer] = await fetchHistories();
 
         const questionTime = Temporal.ZonedDateTime.from(
@@ -61,7 +61,7 @@ describe("GET /api/v1/chat/sessions/[sessionId]/histories", () => {
         expect(answerTime - questionTime).toBe(10_000);
     });
 
-    it("조회 대상 sessionId 를 로그에 남긴다", async () => {
+    it("조회 대상 sessionId 를 로그에 남기는가?", async () => {
         await fetchHistories();
 
         expect(console.log).toHaveBeenCalledWith(

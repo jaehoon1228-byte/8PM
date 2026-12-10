@@ -35,7 +35,7 @@ describe("ChatSidebar", () => {
         resetNavigationMocks();
     });
 
-    it("채팅 세션 목록과 개수를 보여준다", () => {
+    it("채팅 세션 목록과 개수를 보여주는가?", () => {
         render(<ChatSidebar chatSessions={SESSIONS} {...createCallbacks()} />);
 
         expect(screen.getByText("설비 점검 현황")).toBeDefined();
@@ -43,14 +43,14 @@ describe("ChatSidebar", () => {
         expect(screen.getByText("2")).toBeDefined();
     });
 
-    it("세션이 없으면 빈 상태 문구와 0을 보여준다", () => {
+    it("세션이 없으면 빈 상태 문구와 0을 보여주는가?", () => {
         render(<ChatSidebar chatSessions={[]} {...createCallbacks()} />);
 
         expect(screen.getByText("이전 대화가 없습니다.")).toBeDefined();
         expect(screen.getByText("0")).toBeDefined();
     });
 
-    it("새 채팅 시작 버튼을 누르면 onNewChat 을 호출한다", () => {
+    it("새 채팅 시작 버튼을 누르면 onNewChat 을 호출하는가?", () => {
         const callbacks = createCallbacks();
         render(<ChatSidebar chatSessions={SESSIONS} {...callbacks} />);
 
@@ -59,7 +59,7 @@ describe("ChatSidebar", () => {
         expect(callbacks.onNewChat).toHaveBeenCalledTimes(1);
     });
 
-    it("현재 경로의 채팅방만 활성 스타일을 적용한다", () => {
+    it("현재 경로의 채팅방만 활성 스타일을 적용하는가?", () => {
         setMockPathname("/chat/s2");
         render(<ChatSidebar chatSessions={SESSIONS} {...createCallbacks()} />);
 
@@ -70,7 +70,7 @@ describe("ChatSidebar", () => {
         expect(inactiveRow.className).not.toContain("border-indigo-200/70");
     });
 
-    it("루트 경로에서는 활성 채팅방이 없다", () => {
+    it("루트 경로에서는 활성 채팅방이 없는가?", () => {
         setMockPathname("/");
         render(<ChatSidebar chatSessions={SESSIONS} {...createCallbacks()} />);
 
@@ -82,7 +82,7 @@ describe("ChatSidebar", () => {
         );
     });
 
-    it("채팅방 항목을 클릭하면 해당 ID 로 onSelectChat 을 호출한다", () => {
+    it("채팅방 항목을 클릭하면 해당 ID 로 onSelectChat 을 호출하는가?", () => {
         const callbacks = createCallbacks();
         render(<ChatSidebar chatSessions={SESSIONS} {...callbacks} />);
 
@@ -91,7 +91,7 @@ describe("ChatSidebar", () => {
         expect(callbacks.onSelectChat).toHaveBeenCalledWith("s1");
     });
 
-    it("삭제 버튼을 누르면 onDeleteChat 만 호출하고 선택은 실행하지 않는다", () => {
+    it("삭제 버튼을 누르면 onDeleteChat 만 호출하고 선택은 실행하지 않는가?", () => {
         const callbacks = createCallbacks();
         render(<ChatSidebar chatSessions={SESSIONS} {...callbacks} />);
 

@@ -86,7 +86,7 @@ describe("useDashboardChat", () => {
     }
 
     describe("초기 목록", () => {
-        it("초기 대화방 목록을 그대로 반환한다", () => {
+        it("초기 대화방 목록을 그대로 반환하는가?", () => {
             const { result } = renderChat({
                 initialSessions: [session("a"), session("b")],
             });
@@ -94,7 +94,7 @@ describe("useDashboardChat", () => {
             expect(idsOf(result.current.chatSessions)).toEqual(["a", "b"]);
         });
 
-        it("서버 목록 조회를 요청하면 기존 목록과 합친다", async () => {
+        it("서버 목록 조회를 요청하면 기존 목록과 합치는가?", async () => {
             vi.mocked(fetchChatSessions).mockResolvedValue([session("server")]);
 
             const { result } = renderChat({
@@ -110,7 +110,7 @@ describe("useDashboardChat", () => {
             });
         });
 
-        it("서버 목록 조회가 실패하면 알림 처리 함수에 전달한다", async () => {
+        it("서버 목록 조회가 실패하면 알림 처리 함수에 전달하는가?", async () => {
             const error = new Error("조회 실패");
             vi.mocked(fetchChatSessions).mockRejectedValue(error);
 
@@ -124,7 +124,7 @@ describe("useDashboardChat", () => {
             });
         });
 
-        it("로그인 사용자의 로컬 저장 목록을 복원하고 임시(temp-) 대화방은 제외한다", async () => {
+        it("로그인 사용자의 로컬 저장 목록을 복원하고 임시(temp-) 대화방은 제외하는가?", async () => {
             setStoredChatSessions(10, [session("saved"), session("temp-x")]);
 
             const { result } = renderChat({ employeeId: 10 });
@@ -134,7 +134,7 @@ describe("useDashboardChat", () => {
             });
         });
 
-        it("서버에서 전송 중인 새 대화방은 목록 맨 앞에 보인다", () => {
+        it("서버에서 전송 중인 새 대화방은 목록 맨 앞에 보이는가?", () => {
             const { result } = renderChat({ initialSessions: [session("a")] });
 
             act(() => {
@@ -148,7 +148,7 @@ describe("useDashboardChat", () => {
     });
 
     describe("사이드바 동작", () => {
-        it("handleNewChat 은 /chat 으로 이동하고 새 채팅 리셋 키를 올린다", () => {
+        it("handleNewChat 은 /chat 으로 이동하고 새 채팅 리셋 키를 올리는가?", () => {
             const { result } = renderChat();
 
             act(() => {
@@ -159,7 +159,7 @@ describe("useDashboardChat", () => {
             expect(result.current.newChatResetKey).toBe(1);
         });
 
-        it("handleSelectChat 은 대화방 경로로 이동하고 임시 대화방은 무시한다", () => {
+        it("handleSelectChat 은 대화방 경로로 이동하고 임시 대화방은 무시하는가?", () => {
             const { result } = renderChat();
 
             act(() => {
@@ -173,7 +173,7 @@ describe("useDashboardChat", () => {
             expect(routerMock.push).toHaveBeenCalledWith("/chat/a%20b");
         });
 
-        it("addSessionToSidebar 는 없는 대화방만 맨 앞에 추가한다", () => {
+        it("addSessionToSidebar 는 없는 대화방만 맨 앞에 추가하는가?", () => {
             const { result } = renderChat({ initialSessions: [session("a")] });
 
             act(() => {
@@ -184,14 +184,14 @@ describe("useDashboardChat", () => {
             expect(idsOf(result.current.chatSessions)).toEqual(["b", "a"]);
         });
 
-        it("getSessionTitle 은 대화방 제목을 반환하고 없으면 undefined 를 반환한다", () => {
+        it("getSessionTitle 은 대화방 제목을 반환하고 없으면 undefined 를 반환하는가?", () => {
             const { result } = renderChat({ initialSessions: [session("a")] });
 
             expect(result.current.getSessionTitle("a")).toBe("a 제목");
             expect(result.current.getSessionTitle("zzz")).toBeUndefined();
         });
 
-        it("replyBanner 는 스토어 값을 따르고 setReplyBanner 로 바꿀 수 있다", () => {
+        it("replyBanner 는 스토어 값을 따르고 setReplyBanner 로 바꿀 수 있는가?", () => {
             const { result } = renderChat();
             const banner = { title: "방", preview: "답변" } as never;
 
@@ -202,7 +202,7 @@ describe("useDashboardChat", () => {
             expect(result.current.replyBanner).toBe(banner);
         });
 
-        it("clearChatState 는 목록과 런타임을 비우고 대화 경로이면 /chat 으로 이동한다", () => {
+        it("clearChatState 는 목록과 런타임을 비우고 대화 경로이면 /chat 으로 이동하는가?", () => {
             window.history.pushState({}, "", "/chat/a");
             const { result } = renderChat({ initialSessions: [session("a")] });
             useChatRuntimeStore
@@ -220,7 +220,7 @@ describe("useDashboardChat", () => {
     });
 
     describe("대화방 삭제", () => {
-        it("확인을 취소하면 서버 삭제를 요청하지 않는다", async () => {
+        it("확인을 취소하면 서버 삭제를 요청하지 않는가?", async () => {
             vi.mocked(confirm).mockReturnValue(false);
             const { result } = renderChat({ initialSessions: [session("a")] });
 
@@ -232,7 +232,7 @@ describe("useDashboardChat", () => {
             expect(idsOf(result.current.chatSessions)).toEqual(["a"]);
         });
 
-        it("삭제에 성공하면 목록에서 제거하고 서버에 삭제를 요청한다", async () => {
+        it("삭제에 성공하면 목록에서 제거하고 서버에 삭제를 요청하는가?", async () => {
             const { result } = renderChat({
                 initialSessions: [session("a"), session("b")],
             });
@@ -246,7 +246,7 @@ describe("useDashboardChat", () => {
             expect(handleApiError).not.toHaveBeenCalled();
         });
 
-        it("보고 있던 대화방을 삭제하면 /chat 으로 교체 이동한다", async () => {
+        it("보고 있던 대화방을 삭제하면 /chat 으로 교체 이동하는가?", async () => {
             window.history.pushState({}, "", "/chat/a");
             const { result } = renderChat({ initialSessions: [session("a")] });
 
@@ -257,7 +257,7 @@ describe("useDashboardChat", () => {
             expect(routerMock.replace).toHaveBeenCalledWith("/chat");
         });
 
-        it("삭제에 실패하면 원래 위치에 되돌리고 알림 처리 함수를 호출한다", async () => {
+        it("삭제에 실패하면 원래 위치에 되돌리고 알림 처리 함수를 호출하는가?", async () => {
             const error = new Error("삭제 실패");
             vi.mocked(deleteChatSession).mockRejectedValue(error);
             const { result } = renderChat({
@@ -276,7 +276,7 @@ describe("useDashboardChat", () => {
             );
         });
 
-        it("삭제 실패 시 대기 세션이 앞에 있어도 목록 안의 원래 위치로 복원한다", async () => {
+        it("삭제 실패 시 대기 세션이 앞에 있어도 목록 안의 원래 위치로 복원하는가?", async () => {
             vi.mocked(deleteChatSession).mockRejectedValue(new Error("실패"));
             useChatRuntimeStore
                 .getState()
@@ -303,7 +303,7 @@ describe("useDashboardChat", () => {
             ]);
         });
 
-        it("삭제 실패 시 삭제 전에 있던 대화방의 런타임 메시지를 복원한다", async () => {
+        it("삭제 실패 시 삭제 전에 있던 대화방의 런타임 메시지를 복원하는가?", async () => {
             vi.mocked(deleteChatSession).mockRejectedValue(new Error("실패"));
             const { result } = renderChat({
                 initialSessions: [session("a"), session("b")],
@@ -323,7 +323,7 @@ describe("useDashboardChat", () => {
             ).toEqual(["unsent"]);
         });
 
-        it("삭제 성공 시 런타임 메시지는 정리된 상태로 남는다", async () => {
+        it("삭제 성공 시 런타임 메시지는 정리된 상태로 남는가?", async () => {
             const { result } = renderChat({ initialSessions: [session("a")] });
             useChatRuntimeStore
                 .getState()
@@ -338,7 +338,7 @@ describe("useDashboardChat", () => {
             ).toBeUndefined();
         });
 
-        it("로그인 사용자의 삭제 결과는 로컬 저장 목록에도 반영된다", async () => {
+        it("로그인 사용자의 삭제 결과는 로컬 저장 목록에도 반영되는가?", async () => {
             setStoredChatSessions(10, [session("a"), session("b")]);
             const { result } = renderChat({ employeeId: 10 });
             await waitFor(() => {

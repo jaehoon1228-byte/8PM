@@ -11,7 +11,7 @@ describe("POST /api/v1/chat/sessionrooms", () => {
         vi.spyOn(console, "log").mockImplementation(() => {});
     });
 
-    it("제목을 지정하면 해당 제목으로 새 세션을 생성한다", async () => {
+    it("제목을 지정하면 해당 제목으로 새 세션을 생성하는가?", async () => {
         const res = await POST(
             createRequest("/api/v1/chat/sessionrooms", {
                 method: "POST",
@@ -24,7 +24,7 @@ describe("POST /api/v1/chat/sessionrooms", () => {
         expect(body.sessionTitle).toBe("회의록 정리");
     });
 
-    it("응답 sessionId 는 UUID 형식이다", async () => {
+    it("응답 sessionId 는 UUID 형식인가?", async () => {
         const res = await POST(
             createRequest("/api/v1/chat/sessionrooms", {
                 method: "POST",
@@ -36,7 +36,7 @@ describe("POST /api/v1/chat/sessionrooms", () => {
         expect(body.sessionId).toMatch(UUID_REGEX);
     });
 
-    it("제목이 없으면 기본 제목을 사용한다", async () => {
+    it("제목이 없으면 기본 제목을 사용하는가?", async () => {
         const res = await POST(
             createRequest("/api/v1/chat/sessionrooms", {
                 method: "POST",
@@ -48,7 +48,7 @@ describe("POST /api/v1/chat/sessionrooms", () => {
         expect(body.sessionTitle).toBe("새 대화 세션");
     });
 
-    it("본문이 JSON 이 아니어도 기본 제목으로 생성한다", async () => {
+    it("본문이 JSON 이 아니어도 기본 제목으로 생성하는가?", async () => {
         const res = await POST(
             createRequest("/api/v1/chat/sessionrooms", {
                 method: "POST",
@@ -61,7 +61,7 @@ describe("POST /api/v1/chat/sessionrooms", () => {
         expect(body.sessionTitle).toBe("새 대화 세션");
     });
 
-    it("응답에 고정 사원 정보와 생성 시각 문자열을 포함한다", async () => {
+    it("응답에 고정 사원 정보와 생성 시각 문자열을 포함하는가?", async () => {
         const res = await POST(
             createRequest("/api/v1/chat/sessionrooms", {
                 method: "POST",
@@ -75,7 +75,7 @@ describe("POST /api/v1/chat/sessionrooms", () => {
         expect(body.createdAt).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/);
     });
 
-    it("호출마다 서로 다른 sessionId 를 발급한다", async () => {
+    it("호출마다 서로 다른 sessionId 를 발급하는가?", async () => {
         const first = await (
             await POST(
                 createRequest("/api/v1/chat/sessionrooms", {

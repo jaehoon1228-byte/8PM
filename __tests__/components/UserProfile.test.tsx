@@ -58,7 +58,7 @@ describe("UserProfile", () => {
         resetNavigationMocks();
     });
 
-    it("마운트 시 내 정보를 조회하고 이름 첫 글자를 아바타로 표시한다", async () => {
+    it("마운트 시 내 정보를 조회하고 이름 첫 글자를 아바타로 표시하는가?", async () => {
         mockMyInfo(managerInfo);
 
         render(<UserProfile />);
@@ -67,7 +67,7 @@ describe("UserProfile", () => {
         expect(api.get).toHaveBeenCalledWith("/api/v1/users/me");
     });
 
-    it("정보 조회 전에는 아바타에 물음표를 표시한다", () => {
+    it("정보 조회 전에는 아바타에 물음표를 표시하는가?", () => {
         vi.mocked(api.get).mockReturnValue(new Promise(() => {}) as never);
 
         render(<UserProfile />);
@@ -75,7 +75,7 @@ describe("UserProfile", () => {
         expect(screen.getByRole("button", { name: "?" })).toBeTruthy();
     });
 
-    it("정보 조회에 실패하면 에러를 기록하고 아바타는 물음표로 유지한다", async () => {
+    it("정보 조회에 실패하면 에러를 기록하고 아바타는 물음표로 유지하는가?", async () => {
         const consoleError = vi
             .spyOn(console, "error")
             .mockImplementation(() => {});
@@ -94,7 +94,7 @@ describe("UserProfile", () => {
         expect(screen.getByRole("button", { name: "?" })).toBeTruthy();
     });
 
-    it("드롭다운을 열기 전에는 메뉴를 표시하지 않는다", async () => {
+    it("드롭다운을 열기 전에는 메뉴를 표시하지 않는가?", async () => {
         mockMyInfo(managerInfo);
         render(<UserProfile />);
         await screen.findByRole("button", { name: "홍" });
@@ -102,7 +102,7 @@ describe("UserProfile", () => {
         expect(screen.queryByText("로그아웃")).toBeNull();
     });
 
-    it("정보 조회 전 드롭다운에는 로딩 문구를 표시한다", () => {
+    it("정보 조회 전 드롭다운에는 로딩 문구를 표시하는가?", () => {
         vi.mocked(api.get).mockReturnValue(new Promise(() => {}) as never);
         render(<UserProfile />);
 
@@ -111,7 +111,7 @@ describe("UserProfile", () => {
         expect(screen.getByText("로딩 중...")).toBeTruthy();
     });
 
-    it("관리자 이상(ROLE_MANAGER)이면 관리자 페이지 메뉴를 표시하고 이동한다", async () => {
+    it("관리자 이상(ROLE_MANAGER)이면 관리자 페이지 메뉴를 표시하고 이동하는가?", async () => {
         mockMyInfo(managerInfo);
         render(<UserProfile />);
         await screen.findByRole("button", { name: "홍" });
@@ -126,7 +126,7 @@ describe("UserProfile", () => {
         expect(routerMock.push).toHaveBeenCalledWith("/admin");
     });
 
-    it("하위관리자(ROLE_USER)에게는 관리자 페이지 메뉴를 표시하지 않는다", async () => {
+    it("하위관리자(ROLE_USER)에게는 관리자 페이지 메뉴를 표시하지 않는가?", async () => {
         mockMyInfo(userInfo);
         render(<UserProfile />);
         await screen.findByRole("button", { name: "홍" });
@@ -136,7 +136,7 @@ describe("UserProfile", () => {
         expect(screen.queryByText("🛡️ 관리자 페이지")).toBeNull();
     });
 
-    it("내 정보 조회를 누르면 프로필 모달에 사용자 정보를 표시하고 닫을 수 있다", async () => {
+    it("내 정보 조회를 누르면 프로필 모달에 사용자 정보를 표시하고 닫을 수 있는가?", async () => {
         mockMyInfo(managerInfo);
         render(<UserProfile />);
         await screen.findByRole("button", { name: "홍" });
@@ -154,7 +154,7 @@ describe("UserProfile", () => {
         expect(screen.queryByText("내 프로필")).toBeNull();
     });
 
-    it("로그아웃에 성공하면 알림을 띄우고 로그인 페이지로 이동한다", async () => {
+    it("로그아웃에 성공하면 알림을 띄우고 로그인 페이지로 이동하는가?", async () => {
         mockMyInfo(managerInfo);
         vi.mocked(logout).mockResolvedValue(undefined);
         render(<UserProfile />);
@@ -170,7 +170,7 @@ describe("UserProfile", () => {
         expect(alert).toHaveBeenCalledWith("로그아웃 되었습니다.");
     });
 
-    it("백엔드 로그아웃이 실패해도 로그인 페이지로 이동한다 (finally)", async () => {
+    it("백엔드 로그아웃이 실패해도 로그인 페이지로 이동하는가?", async () => {
         const consoleError = vi
             .spyOn(console, "error")
             .mockImplementation(() => {});

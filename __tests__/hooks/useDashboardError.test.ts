@@ -24,7 +24,7 @@ describe("useDashboardError", () => {
         vi.spyOn(console, "error").mockImplementation(() => {});
     });
 
-    it("세션이 만료되면 로그인 페이지로 이동하고 true 를 반환한다", async () => {
+    it("세션이 만료되면 로그인 페이지로 이동하고 true 를 반환하는가?", async () => {
         const { result } = renderHook(() => useDashboardError());
 
         const handled = await result.current.handleApiError(
@@ -38,7 +38,7 @@ describe("useDashboardError", () => {
         expect(alert).not.toHaveBeenCalled();
     });
 
-    it("세션 만료 리다이렉트는 한 번만 실행된다", async () => {
+    it("세션 만료 리다이렉트는 한 번만 실행되는가?", async () => {
         const { result } = renderHook(() => useDashboardError());
 
         await result.current.handleApiError(createHttpError(401), "기본");
@@ -47,7 +47,7 @@ describe("useDashboardError", () => {
         expect(routerMock.push).toHaveBeenCalledTimes(1);
     });
 
-    it("일반 에러는 서버 메시지를 알림으로 띄우고 false 를 반환한다", async () => {
+    it("일반 에러는 서버 메시지를 알림으로 띄우고 false 를 반환하는가?", async () => {
         const { result } = renderHook(() => useDashboardError());
 
         const handled = await result.current.handleApiError(
@@ -61,7 +61,7 @@ describe("useDashboardError", () => {
         expect(routerMock.push).not.toHaveBeenCalled();
     });
 
-    it("notify 가 false 이면 알림을 띄우지 않는다", async () => {
+    it("notify 가 false 이면 알림을 띄우지 않는가?", async () => {
         const { result } = renderHook(() => useDashboardError());
 
         await result.current.handleApiError(
@@ -72,7 +72,7 @@ describe("useDashboardError", () => {
         expect(alert).not.toHaveBeenCalled();
     });
 
-    it("서버 메시지가 없으면 기본 메시지를 알림으로 띄운다", async () => {
+    it("서버 메시지가 없으면 기본 메시지를 알림으로 띄우는가?", async () => {
         const { result } = renderHook(() => useDashboardError());
 
         await result.current.handleApiError(
@@ -84,7 +84,7 @@ describe("useDashboardError", () => {
         expect(alert).toHaveBeenCalledWith("기본 메시지");
     });
 
-    it("HTTP 에러가 아닌 Error 는 그 메시지를 알림으로 띄운다", async () => {
+    it("HTTP 에러가 아닌 Error 는 그 메시지를 알림으로 띄우는가?", async () => {
         const { result } = renderHook(() => useDashboardError());
 
         await result.current.handleApiError(

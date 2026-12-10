@@ -34,7 +34,7 @@ describe("useChatRuntimeStore", () => {
     const state = () => useChatRuntimeStore.getState();
 
     describe("startPendingSend", () => {
-        it("전송 중인 방을 지정하고 사용자 메시지를 런타임 목록에 추가한다", () => {
+        it("전송 중인 방을 지정하고 사용자 메시지를 런타임 목록에 추가하는가?", () => {
             state().startPendingSend("room-1", message("m1"));
             state().startPendingSend("room-1", message("m2"));
 
@@ -47,7 +47,7 @@ describe("useChatRuntimeStore", () => {
     });
 
     describe("promoteTempSession", () => {
-        it("임시 방의 메시지를 실제 ID 방으로 옮기고 전송 중 방 ID 를 교체한다", () => {
+        it("임시 방의 메시지를 실제 ID 방으로 옮기고 전송 중 방 ID 를 교체하는가?", () => {
             state().startPendingSend("temp-1", message("m1"));
 
             state().promoteTempSession("temp-1", session("real-1"));
@@ -59,7 +59,7 @@ describe("useChatRuntimeStore", () => {
             expect(state().sendingChatId).toBe("real-1");
         });
 
-        it("생성된 세션을 대기 세션 목록 맨 앞에 추가하고 중복은 추가하지 않는다", () => {
+        it("생성된 세션을 대기 세션 목록 맨 앞에 추가하고 중복은 추가하지 않는가?", () => {
             state().promoteTempSession("temp-1", session("real-1"));
             state().promoteTempSession("temp-2", session("real-2"));
             state().promoteTempSession("temp-3", session("real-1"));
@@ -70,7 +70,7 @@ describe("useChatRuntimeStore", () => {
             ]);
         });
 
-        it("전송 중인 방이 임시 방이 아니면 전송 중 방 ID 를 바꾸지 않는다", () => {
+        it("전송 중인 방이 임시 방이 아니면 전송 중 방 ID 를 바꾸지 않는가?", () => {
             state().startPendingSend("other", message("m1"));
 
             state().promoteTempSession("temp-1", session("real-1"));
@@ -80,13 +80,13 @@ describe("useChatRuntimeStore", () => {
     });
 
     describe("appendRuntimeMessage", () => {
-        it("새 메시지를 추가한다", () => {
+        it("새 메시지를 추가하는가?", () => {
             state().appendRuntimeMessage("room-1", message("bot-1", "bot"));
 
             expect(state().runtimeMessages["room-1"]).toHaveLength(1);
         });
 
-        it("같은 ID 의 메시지는 중복으로 추가하지 않는다", () => {
+        it("같은 ID 의 메시지는 중복으로 추가하지 않는가?", () => {
             state().appendRuntimeMessage("room-1", message("bot-1", "bot"));
             state().appendRuntimeMessage("room-1", message("bot-1", "bot"));
 
@@ -95,7 +95,7 @@ describe("useChatRuntimeStore", () => {
     });
 
     describe("finishPendingSend / rollbackPendingSend", () => {
-        it("finishPendingSend 는 전송 중 상태만 해제한다", () => {
+        it("finishPendingSend 는 전송 중 상태만 해제하는가?", () => {
             state().startPendingSend("room-1", message("m1"));
 
             state().finishPendingSend();
@@ -104,7 +104,7 @@ describe("useChatRuntimeStore", () => {
             expect(state().runtimeMessages["room-1"]).toHaveLength(1);
         });
 
-        it("rollbackPendingSend 는 임시 방의 메시지를 지우고 전송 중이면 해제한다", () => {
+        it("rollbackPendingSend 는 임시 방의 메시지를 지우고 전송 중이면 해제하는가?", () => {
             state().startPendingSend("temp-1", message("m1"));
 
             state().rollbackPendingSend("temp-1");
@@ -113,7 +113,7 @@ describe("useChatRuntimeStore", () => {
             expect(state().sendingChatId).toBeNull();
         });
 
-        it("rollbackPendingSend 는 다른 방이 전송 중이면 전송 상태를 유지한다", () => {
+        it("rollbackPendingSend 는 다른 방이 전송 중이면 전송 상태를 유지하는가?", () => {
             state().startPendingSend("room-1", message("m1"));
 
             state().rollbackPendingSend("temp-1");
@@ -123,7 +123,7 @@ describe("useChatRuntimeStore", () => {
     });
 
     describe("pruneInactiveRooms", () => {
-        it("현재 방과 전송 중인 방만 남기고 나머지 런타임 메시지를 정리한다", () => {
+        it("현재 방과 전송 중인 방만 남기고 나머지 런타임 메시지를 정리하는가?", () => {
             state().appendRuntimeMessage("keep", message("a"));
             state().appendRuntimeMessage("sending", message("b"));
             state().appendRuntimeMessage("drop", message("c"));
@@ -139,7 +139,7 @@ describe("useChatRuntimeStore", () => {
     });
 
     describe("clearRoomRuntime", () => {
-        it("해당 방의 런타임 메시지와 대기 세션 항목을 제거한다", () => {
+        it("해당 방의 런타임 메시지와 대기 세션 항목을 제거하는가?", () => {
             state().promoteTempSession("temp-1", session("room-1"));
             state().promoteTempSession("temp-2", session("room-2"));
             state().appendRuntimeMessage("room-1", message("m1"));
@@ -154,7 +154,7 @@ describe("useChatRuntimeStore", () => {
     });
 
     describe("restoreRoomRuntime", () => {
-        it("지정한 방의 런타임 메시지를 주어진 목록으로 복원한다", () => {
+        it("지정한 방의 런타임 메시지를 주어진 목록으로 복원하는가?", () => {
             state().appendRuntimeMessage("room-1", message("old"));
             state().clearRoomRuntime("room-1");
 
@@ -169,7 +169,7 @@ describe("useChatRuntimeStore", () => {
             ]);
         });
 
-        it("다른 방의 런타임 메시지는 건드리지 않는다", () => {
+        it("다른 방의 런타임 메시지는 건드리지 않는가?", () => {
             state().appendRuntimeMessage("other", message("x"));
 
             state().restoreRoomRuntime("room-1", [message("m1")]);
@@ -179,7 +179,7 @@ describe("useChatRuntimeStore", () => {
     });
 
     describe("배너와 초기화", () => {
-        it("setReplyBanner 로 배너를 설정하고 null 로 해제할 수 있다", () => {
+        it("setReplyBanner 로 배너를 설정하고 null 로 해제할 수 있는가?", () => {
             state().setReplyBanner({ title: "방", preview: "답변" } as never);
             expect(state().replyBanner).not.toBeNull();
 
@@ -187,7 +187,7 @@ describe("useChatRuntimeStore", () => {
             expect(state().replyBanner).toBeNull();
         });
 
-        it("resetRuntime 은 모든 런타임 상태를 초기값으로 되돌린다", () => {
+        it("resetRuntime 은 모든 런타임 상태를 초기값으로 되돌리는가?", () => {
             state().startPendingSend("room-1", message("m1"));
             state().promoteTempSession("temp-1", session("real-1"));
             state().setReplyBanner({ title: "방", preview: "답변" } as never);

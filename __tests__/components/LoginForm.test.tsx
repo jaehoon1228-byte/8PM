@@ -76,7 +76,7 @@ describe("LoginForm", () => {
         resetNavigationMocks();
     });
 
-    it("로그인에 성공하면 Authorization 헤더를 저장하고 메인으로 이동한다", async () => {
+    it("로그인에 성공하면 Authorization 헤더를 저장하고 메인으로 이동하는가?", async () => {
         const fetchMock = stubFetch();
         fetchMock.mockResolvedValue(
             jsonResponse(
@@ -92,7 +92,7 @@ describe("LoginForm", () => {
         expect(setCachedAccessToken).toHaveBeenCalledWith("Bearer abc");
     });
 
-    it("401 이면 기본 로그인 실패 안내를 표시한다", async () => {
+    it("401 이면 기본 로그인 실패 안내를 표시하는가?", async () => {
         const fetchMock = stubFetch();
         fetchMock.mockResolvedValue(
             textResponse("unauthorized", { status: 401 }),
@@ -110,7 +110,7 @@ describe("LoginForm", () => {
         expect(routerMock.push).not.toHaveBeenCalled();
     });
 
-    it("401 이 아닌 실패(500)면 일반 로그인 오류 안내를 표시한다", async () => {
+    it("401 이 아닌 실패(500)면 일반 로그인 오류 안내를 표시하는가?", async () => {
         const fetchMock = stubFetch();
         fetchMock.mockResolvedValue(
             textResponse("server error", { status: 500 }),
@@ -128,7 +128,7 @@ describe("LoginForm", () => {
         expect(routerMock.push).not.toHaveBeenCalled();
     });
 
-    it("400 실패도 일반 로그인 오류 안내를 표시한다", async () => {
+    it("400 실패도 일반 로그인 오류 안내를 표시하는가?", async () => {
         const fetchMock = stubFetch();
         fetchMock.mockResolvedValue(textResponse("bad", { status: 400 }));
         fillAndSubmit();
@@ -140,7 +140,7 @@ describe("LoginForm", () => {
         ).toBeTruthy();
     });
 
-    it("네트워크 오류가 나도 예외가 밖으로 새지 않고 일반 로그인 오류 안내를 표시한다", async () => {
+    it("네트워크 오류가 나도 예외가 밖으로 새지 않고 일반 로그인 오류 안내를 표시하는가?", async () => {
         const fetchMock = stubFetch();
         fetchMock.mockRejectedValue(new TypeError("Failed to fetch"));
         fillAndSubmit();

@@ -42,13 +42,13 @@ describe("SettingsPageClient", () => {
         resetNavigationMocks();
     });
 
-    it("설정 모달을 열린 상태로 사용자 정보와 함께 렌더링한다", () => {
+    it("설정 모달을 열린 상태로 사용자 정보와 함께 렌더링하는가?", () => {
         render(<SettingsPageClient userInfo={userInfo} />);
 
         expect(screen.getByText("settings:true:홍길동")).toBeTruthy();
     });
 
-    it("모달을 닫으면 채팅 페이지로 이동한다", () => {
+    it("모달을 닫으면 채팅 페이지로 이동하는가?", () => {
         render(<SettingsPageClient userInfo={userInfo} />);
 
         fireEvent.click(screen.getByText("settings:true:홍길동"));

@@ -14,7 +14,7 @@ import * as cookieModule from "@/utils/createHttpOnlyCookie";
 const THIRTY_DAYS_SECONDS = 30 * 24 * 60 * 60;
 
 describe("setRefreshToken", () => {
-    it("개발 환경에서는 HttpOnly refreshToken 쿠키를 30일 만료로 설정한다", async () => {
+    it("개발 환경에서는 HttpOnly refreshToken 쿠키를 30일 만료로 설정하는가?", async () => {
         vi.stubEnv("NODE_ENV", "development");
 
         await cookieModule.setRefreshToken("rt-1");
@@ -32,7 +32,7 @@ describe("setRefreshToken", () => {
         );
     });
 
-    it("운영 환경에서는 secure 와 sameSite=none 을 사용하고 COOKIE_DOMAIN 을 지정한다", async () => {
+    it("운영 환경에서는 secure 와 sameSite=none 을 사용하고 COOKIE_DOMAIN 을 지정하는가?", async () => {
         vi.stubEnv("NODE_ENV", "production");
         vi.stubEnv("COOKIE_DOMAIN", "example.com");
 
@@ -52,7 +52,7 @@ describe("setRefreshToken", () => {
         );
     });
 
-    it("운영 환경이라도 COOKIE_DOMAIN 이 없으면 domain 속성을 넣지 않는다", async () => {
+    it("운영 환경이라도 COOKIE_DOMAIN 이 없으면 domain 속성을 넣지 않는가?", async () => {
         vi.stubEnv("NODE_ENV", "production");
         vi.stubEnv("COOKIE_DOMAIN", "");
 
@@ -67,7 +67,7 @@ describe("setRefreshToken", () => {
 });
 
 describe("clearRefreshToken", () => {
-    it("refreshToken 쿠키를 삭제한다", async () => {
+    it("refreshToken 쿠키를 삭제하는가?", async () => {
         await cookieModule.clearRefreshToken();
 
         expect(cookieStoreMock.delete).toHaveBeenCalledWith("refreshToken");
@@ -75,7 +75,7 @@ describe("clearRefreshToken", () => {
 });
 
 describe("모듈 공개 범위", () => {
-    it("refreshToken 을 읽어 반환하는 함수는 외부에 노출되지 않는다 (서버 액션으로 HttpOnly 토큰이 새지 않도록)", () => {
+    it("refreshToken 을 읽어 반환하는 함수는 외부에 노출되지 않는가?", () => {
         expect(Object.keys(cookieModule)).not.toContain("getRefreshToken");
     });
 });

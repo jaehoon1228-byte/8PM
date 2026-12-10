@@ -57,7 +57,7 @@ describe("DELETE /api/v1/files/[fileId]", () => {
         resetMockDb();
     });
 
-    it("존재하지 않는 파일 ID 면 404 를 반환한다", async () => {
+    it("존재하지 않는 파일 ID 면 404 를 반환하는가?", async () => {
         const res = await deleteFile("no-such-file", SEED_USERS.master);
 
         expect(res.status).toBe(404);
@@ -68,7 +68,7 @@ describe("DELETE /api/v1/files/[fileId]", () => {
         });
     });
 
-    it("일반 사원은 본인이 업로드한 파일을 삭제할 수 있다", async () => {
+    it("일반 사원은 본인이 업로드한 파일을 삭제할 수 있는가?", async () => {
         addFile("user-own-1", 10, SEED_USERS.user.employeeId);
 
         const res = await deleteFile("user-own-1", SEED_USERS.user);
@@ -85,7 +85,7 @@ describe("DELETE /api/v1/files/[fileId]", () => {
         );
     });
 
-    it("일반 사원은 다른 사원의 파일을 삭제할 수 없다", async () => {
+    it("일반 사원은 다른 사원의 파일을 삭제할 수 없는가?", async () => {
         addFile("user-other-1", 10, SEED_USERS.manager.employeeId);
 
         const res = await deleteFile("user-other-1", SEED_USERS.user);
@@ -101,7 +101,7 @@ describe("DELETE /api/v1/files/[fileId]", () => {
         );
     });
 
-    it("일반 사원은 사원번호가 같아도 다른 회사의 파일은 삭제할 수 없다", async () => {
+    it("일반 사원은 사원번호가 같아도 다른 회사의 파일은 삭제할 수 없는가?", async () => {
         addFile("user-cross-company", 20, SEED_USERS.user.employeeId);
 
         const res = await deleteFile("user-cross-company", SEED_USERS.user);
@@ -113,7 +113,7 @@ describe("DELETE /api/v1/files/[fileId]", () => {
         );
     });
 
-    it("중간관리자는 타 회사 파일을 삭제할 수 없다", async () => {
+    it("중간관리자는 타 회사 파일을 삭제할 수 없는가?", async () => {
         addFile(
             "other-company-file",
             20,
@@ -129,7 +129,7 @@ describe("DELETE /api/v1/files/[fileId]", () => {
         );
     });
 
-    it("중간관리자는 같은 회사 하위관리자의 파일을 삭제할 수 있다", async () => {
+    it("중간관리자는 같은 회사 하위관리자의 파일을 삭제할 수 있는가?", async () => {
         addFile("user-file-by-user", 10, SEED_USERS.user.employeeId);
 
         const res = await deleteFile("user-file-by-user", SEED_USERS.manager);
@@ -140,7 +140,7 @@ describe("DELETE /api/v1/files/[fileId]", () => {
         ).toBe(false);
     });
 
-    it("중간관리자는 최고관리자가 업로드한 파일을 삭제할 수 없다", async () => {
+    it("중간관리자는 최고관리자가 업로드한 파일을 삭제할 수 없는가?", async () => {
         addFile("master-file", 10, SEED_USERS.master.employeeId);
 
         const res = await deleteFile("master-file", SEED_USERS.manager);
@@ -155,7 +155,7 @@ describe("DELETE /api/v1/files/[fileId]", () => {
         );
     });
 
-    it("최고관리자는 모든 회사의 파일을 삭제할 수 있다", async () => {
+    it("최고관리자는 모든 회사의 파일을 삭제할 수 있는가?", async () => {
         addFile(
             "other-company-file-master",
             20,

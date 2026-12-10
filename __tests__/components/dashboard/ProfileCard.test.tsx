@@ -12,7 +12,7 @@ const MANAGER: UserInfo = {
 };
 
 describe("ProfileCard", () => {
-    it("사용자 정보가 없으면 기본 문구와 기본 아바타를 보여준다", () => {
+    it("사용자 정보가 없으면 기본 문구와 기본 아바타를 보여주는가?", () => {
         render(<ProfileCard userInfo={undefined} onOpenSettings={vi.fn()} />);
 
         expect(screen.getByText("사원님 환영합니다.")).toBeDefined();
@@ -23,7 +23,7 @@ describe("ProfileCard", () => {
         ).toBe("사");
     });
 
-    it("사용자 이름, 권한 라벨, 사번을 보여준다", () => {
+    it("사용자 이름, 권한 라벨, 사번을 보여주는가?", () => {
         render(<ProfileCard userInfo={MANAGER} onOpenSettings={vi.fn()} />);
 
         expect(screen.getByText("김관리님 환영합니다.")).toBeDefined();
@@ -31,7 +31,7 @@ describe("ProfileCard", () => {
         expect(screen.getByText("사번: 20260041")).toBeDefined();
     });
 
-    it("아바타에는 사용자 이름의 첫 글자를 보여준다", () => {
+    it("아바타에는 사용자 이름의 첫 글자를 보여주는가?", () => {
         render(<ProfileCard userInfo={MANAGER} onOpenSettings={vi.fn()} />);
 
         expect(
@@ -39,7 +39,7 @@ describe("ProfileCard", () => {
         ).toBe("김");
     });
 
-    it("최고관리자는 최고 관리자 라벨로 표시한다", () => {
+    it("최고관리자는 최고 관리자 라벨로 표시하는가?", () => {
         render(
             <ProfileCard
                 userInfo={{ ...MANAGER, role: "ROLE_MASTER" }}
@@ -50,7 +50,7 @@ describe("ProfileCard", () => {
         expect(screen.getByText("최고 관리자")).toBeDefined();
     });
 
-    it("카드 영역을 클릭하면 onOpenSettings 를 호출한다", () => {
+    it("카드 영역을 클릭하면 onOpenSettings 를 호출하는가?", () => {
         const onOpenSettings = vi.fn();
         render(
             <ProfileCard userInfo={MANAGER} onOpenSettings={onOpenSettings} />,
@@ -61,7 +61,7 @@ describe("ProfileCard", () => {
         expect(onOpenSettings).toHaveBeenCalledTimes(1);
     });
 
-    it("아바타 버튼을 클릭하면 onOpenSettings 를 한 번만 호출한다", () => {
+    it("아바타 버튼을 클릭하면 onOpenSettings 를 한 번만 호출하는가?", () => {
         const onOpenSettings = vi.fn();
         render(
             <ProfileCard userInfo={MANAGER} onOpenSettings={onOpenSettings} />,

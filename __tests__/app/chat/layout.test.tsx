@@ -48,7 +48,7 @@ describe("app/chat/layout.tsx", () => {
         vi.mocked(getDashboardInitialData).mockReset();
     });
 
-    it("세션이 만료되었으면 로그인 페이지로 리다이렉트한다", async () => {
+    it("세션이 만료되었으면 로그인 페이지로 리다이렉트하는가?", async () => {
         vi.mocked(getDashboardInitialData).mockResolvedValue({
             status: "expired",
         });
@@ -61,7 +61,7 @@ describe("app/chat/layout.tsx", () => {
         });
     });
 
-    it("사용자 정보가 없으면 로그인 페이지로 리다이렉트한다", async () => {
+    it("사용자 정보가 없으면 로그인 페이지로 리다이렉트하는가?", async () => {
         vi.mocked(getDashboardInitialData).mockResolvedValue({
             status: "ok",
             data: { userInfo: null, chatSessions: null, files: null },
@@ -72,7 +72,7 @@ describe("app/chat/layout.tsx", () => {
         });
     });
 
-    it("인증된 사용자에게 SSR 초기 데이터와 children 을 대시보드 폼으로 전달한다", async () => {
+    it("인증된 사용자에게 SSR 초기 데이터와 children 을 대시보드 폼으로 전달하는가?", async () => {
         vi.mocked(getDashboardInitialData).mockResolvedValue(okResult);
 
         const element = await ChatLayout({ children: <div>채팅방 본문</div> });

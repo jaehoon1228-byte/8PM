@@ -24,7 +24,7 @@ describe("fileStore", () => {
     });
 
     describe("상태 변경", () => {
-        it("회사 공용 파일 목록을 회사 ID 기준으로 교체한다", () => {
+        it("회사 공용 파일 목록을 회사 ID 기준으로 교체하는가?", () => {
             useFileStore.getState().setSharedFiles(10, [file("s1")]);
             useFileStore.getState().setSharedFiles(10, [file("s2")]);
             useFileStore.getState().setSharedFiles(20, [file("s3")]);
@@ -35,7 +35,7 @@ describe("fileStore", () => {
             expect(useFileStore.getState().sharedFiles[20]).toHaveLength(1);
         });
 
-        it("사원 개별 파일 목록을 사원 ID 기준으로 교체한다", () => {
+        it("사원 개별 파일 목록을 사원 ID 기준으로 교체하는가?", () => {
             useFileStore.getState().setPersonalFiles(1, [file("p1")]);
 
             expect(
@@ -43,7 +43,7 @@ describe("fileStore", () => {
             ).toEqual(["p1"]);
         });
 
-        it("removePersonalFiles 는 해당 사원의 목록만 제거한다", () => {
+        it("removePersonalFiles 는 해당 사원의 목록만 제거하는가?", () => {
             useFileStore.getState().setPersonalFiles(1, [file("p1")]);
             useFileStore.getState().setPersonalFiles(2, [file("p2")]);
 
@@ -55,7 +55,7 @@ describe("fileStore", () => {
     });
 
     describe("localStorage 저장 포맷 (partialize)", () => {
-        it("업로드 시각은 ISO 문자열로 저장된다", () => {
+        it("업로드 시각은 ISO 문자열로 저장되는가?", () => {
             useFileStore
                 .getState()
                 .setSharedFiles(10, [file("s1", UPLOADED_AT)]);
@@ -72,7 +72,7 @@ describe("fileStore", () => {
             );
         });
 
-        it("업로드 시각이 없는 파일은 그대로 저장된다", () => {
+        it("업로드 시각이 없는 파일은 그대로 저장되는가?", () => {
             useFileStore.getState().setPersonalFiles(1, [file("p1")]);
 
             const saved = JSON.parse(
@@ -91,7 +91,7 @@ describe("fileStore", () => {
     });
 
     describe("rehydrate (merge)", () => {
-        it("저장된 ISO 문자열 시각을 ZonedDateTime 으로 복원한다", async () => {
+        it("저장된 ISO 문자열 시각을 ZonedDateTime 으로 복원하는가?", async () => {
             localStorage.setItem(
                 "mes-files",
                 JSON.stringify({
@@ -133,14 +133,14 @@ describe("fileStore", () => {
             ).toBeInstanceOf(Temporal.ZonedDateTime);
         });
 
-        it("저장된 값이 없으면 빈 맵으로 복원된다", async () => {
+        it("저장된 값이 없으면 빈 맵으로 복원되는가?", async () => {
             await useFileStore.persist.rehydrate();
 
             expect(useFileStore.getState().sharedFiles).toEqual({});
             expect(useFileStore.getState().personalFiles).toEqual({});
         });
 
-        it("한쪽 항목만 저장되어 있어도 나머지는 빈 맵으로 복원된다", async () => {
+        it("한쪽 항목만 저장되어 있어도 나머지는 빈 맵으로 복원되는가?", async () => {
             localStorage.setItem(
                 "mes-files",
                 JSON.stringify({

@@ -94,7 +94,7 @@ describe("useDashboardFiles", () => {
     }
 
     describe("초기 목록과 동기화", () => {
-        it("초기 파일 목록을 그대로 반환한다", () => {
+        it("초기 파일 목록을 그대로 반환하는가?", () => {
             const { result } = renderFiles({ initialFiles: [uploaded("a")] });
 
             expect(result.current.uploadedFiles.map((f) => f.id)).toEqual([
@@ -102,14 +102,14 @@ describe("useDashboardFiles", () => {
             ]);
         });
 
-        it("사원 정보가 없으면 서버 조회를 하지 않는다", async () => {
+        it("사원 정보가 없으면 서버 조회를 하지 않는가?", async () => {
             renderFiles();
             await Promise.resolve();
 
             expect(fetchPersonalFiles).not.toHaveBeenCalled();
         });
 
-        it("사원 정보가 있으면 서버 개인 파일 목록으로 교체한다", async () => {
+        it("사원 정보가 있으면 서버 개인 파일 목록으로 교체하는가?", async () => {
             vi.mocked(fetchPersonalFiles).mockResolvedValue([uploaded("srv")]);
 
             const { result } = renderFiles({
@@ -126,7 +126,7 @@ describe("useDashboardFiles", () => {
             expect(fetchPersonalFiles).toHaveBeenCalledWith(1, 10);
         });
 
-        it("서버 조회가 실패하면 로컬 상태를 유지한다", async () => {
+        it("서버 조회가 실패하면 로컬 상태를 유지하는가?", async () => {
             vi.mocked(fetchPersonalFiles).mockRejectedValue(
                 new Error("offline"),
             );
@@ -145,7 +145,7 @@ describe("useDashboardFiles", () => {
             ]);
         });
 
-        it("로컬 저장소의 개인 파일을 복원한다", async () => {
+        it("로컬 저장소의 개인 파일을 복원하는가?", async () => {
             setStoredPersonalFiles(1, [uploaded("local")]);
 
             const { result } = renderFiles({ employeeId: 1 });
@@ -159,7 +159,7 @@ describe("useDashboardFiles", () => {
     });
 
     describe("업로드", () => {
-        it("이미 있는 파일 이름은 업로드하지 않고 중복 모달에 표시한다", async () => {
+        it("이미 있는 파일 이름은 업로드하지 않고 중복 모달에 표시하는가?", async () => {
             const { result } = renderFiles({
                 initialFiles: [uploaded("a", "a.pdf")],
             });
@@ -180,7 +180,7 @@ describe("useDashboardFiles", () => {
             expect(sent.map((f) => f.name)).toEqual(["b.pdf"]);
         });
 
-        it("파일 이름 비교는 공백과 대소문자를 무시한다", async () => {
+        it("파일 이름 비교는 공백과 대소문자를 무시하는가?", async () => {
             const { result } = renderFiles({
                 initialFiles: [uploaded("a", "Report.PDF")],
             });
@@ -197,7 +197,7 @@ describe("useDashboardFiles", () => {
             expect(uploadFiles).not.toHaveBeenCalled();
         });
 
-        it("업로드에 성공한 파일을 목록 맨 앞에 추가한다", async () => {
+        it("업로드에 성공한 파일을 목록 맨 앞에 추가하는가?", async () => {
             const { result } = renderFiles({ initialFiles: [uploaded("old")] });
             vi.mocked(uploadFiles).mockResolvedValue({
                 uploaded: [uploaded("new")],
@@ -216,7 +216,7 @@ describe("useDashboardFiles", () => {
             ]);
         });
 
-        it("업로드 중에는 isUploading 이 true 이고 끝나면 false 가 된다", async () => {
+        it("업로드 중에는 isUploading 이 true 이고 끝나면 false 가 되는가?", async () => {
             const { result } = renderFiles();
             let resolveUpload!: (value: {
                 uploaded: UploadedFile[];
@@ -241,7 +241,7 @@ describe("useDashboardFiles", () => {
             expect(result.current.isUploading).toBe(false);
         });
 
-        it("서버가 중복이라고 응답한 파일은 중복 모달에 추가한다", async () => {
+        it("서버가 중복이라고 응답한 파일은 중복 모달에 추가하는가?", async () => {
             const { result } = renderFiles();
             vi.mocked(uploadFiles).mockResolvedValue({
                 uploaded: [],
@@ -260,7 +260,7 @@ describe("useDashboardFiles", () => {
             expect(alert).not.toHaveBeenCalled();
         });
 
-        it("중복이 아닌 실패는 파일별 사유를 담아 알림으로 보여준다", async () => {
+        it("중복이 아닌 실패는 파일별 사유를 담아 알림으로 보여주는가?", async () => {
             const { result } = renderFiles();
             vi.mocked(uploadFiles).mockResolvedValue({
                 uploaded: [],
@@ -278,7 +278,7 @@ describe("useDashboardFiles", () => {
             );
         });
 
-        it("업로드 요청이 실패하면 알림 처리 함수를 호출한다", async () => {
+        it("업로드 요청이 실패하면 알림 처리 함수를 호출하는가?", async () => {
             const { result } = renderFiles();
             const error = new Error("network");
             vi.mocked(uploadFiles).mockRejectedValue(error);
@@ -297,7 +297,7 @@ describe("useDashboardFiles", () => {
             expect(result.current.isUploading).toBe(false);
         });
 
-        it("선택된 파일이 없으면 아무 작업도 하지 않는다", async () => {
+        it("선택된 파일이 없으면 아무 작업도 하지 않는가?", async () => {
             const { result } = renderFiles();
 
             await act(async () => {
@@ -308,7 +308,7 @@ describe("useDashboardFiles", () => {
             expect(result.current.duplicateFileModal).toBeNull();
         });
 
-        it("중복 모달을 직접 닫을 수 있다", async () => {
+        it("중복 모달을 직접 닫을 수 있는가?", async () => {
             const { result } = renderFiles({
                 initialFiles: [uploaded("a", "a.pdf")],
             });
@@ -327,7 +327,7 @@ describe("useDashboardFiles", () => {
     });
 
     describe("파일 선택창 열기", () => {
-        it("파일 입력 요소가 있으면 클릭하여 선택창을 연다", () => {
+        it("파일 입력 요소가 있으면 클릭하여 선택창을 여는가?", () => {
             const { result } = renderFiles();
             const input = document.createElement("input");
             const clickSpy = vi.spyOn(input, "click");
@@ -342,7 +342,7 @@ describe("useDashboardFiles", () => {
     });
 
     describe("삭제", () => {
-        it("확인을 취소하면 삭제하지 않는다", async () => {
+        it("확인을 취소하면 삭제하지 않는가?", async () => {
             vi.mocked(confirm).mockReturnValue(false);
             const { result } = renderFiles({ initialFiles: [uploaded("a")] });
 
@@ -356,7 +356,7 @@ describe("useDashboardFiles", () => {
             ]);
         });
 
-        it("삭제에 성공하면 목록에서 제거하고 서버 삭제를 요청한다", async () => {
+        it("삭제에 성공하면 목록에서 제거하고 서버 삭제를 요청하는가?", async () => {
             const { result } = renderFiles({
                 initialFiles: [uploaded("a"), uploaded("b")],
             });
@@ -371,7 +371,7 @@ describe("useDashboardFiles", () => {
             ]);
         });
 
-        it("삭제에 실패하면 원래 위치로 되돌리고 알림 처리 함수를 호출한다", async () => {
+        it("삭제에 실패하면 원래 위치로 되돌리고 알림 처리 함수를 호출하는가?", async () => {
             const error = new Error("삭제 실패");
             vi.mocked(deleteFile).mockRejectedValue(error);
             const { result } = renderFiles({
@@ -394,7 +394,7 @@ describe("useDashboardFiles", () => {
             );
         });
 
-        it("목록에 없는 파일 ID 면 아무 작업도 하지 않는다", async () => {
+        it("목록에 없는 파일 ID 면 아무 작업도 하지 않는가?", async () => {
             vi.mocked(confirm).mockReturnValue(true);
             const { result } = renderFiles({ initialFiles: [uploaded("a")] });
 
@@ -407,7 +407,7 @@ describe("useDashboardFiles", () => {
     });
 
     describe("초기화", () => {
-        it("clearFileState 는 파일 목록과 중복 모달을 비운다", async () => {
+        it("clearFileState 는 파일 목록과 중복 모달을 비우는가?", async () => {
             const { result } = renderFiles({
                 initialFiles: [uploaded("a", "a.pdf")],
             });

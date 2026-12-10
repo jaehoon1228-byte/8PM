@@ -220,33 +220,33 @@ describe("DashboardForm", () => {
         vi.mocked(fetchMyInfo).mockResolvedValue(serverUser as never);
     });
 
-    it("children 을 중앙 채팅 슬롯에 렌더링한다", () => {
+    it("children 을 중앙 채팅 슬롯에 렌더링하는가?", () => {
         renderForm(fullInitialData, <div>채팅 영역</div>);
 
         expect(screen.getByText("채팅 영역")).toBeTruthy();
     });
 
-    it("마운트 시 저장된 다크 모드 설정을 html 클래스에 적용한다", () => {
+    it("마운트 시 저장된 다크 모드 설정을 html 클래스에 적용하는가?", () => {
         renderForm(fullInitialData);
 
         expect(applyThemeClass).toHaveBeenCalledWith("dark");
     });
 
-    it("SSR 사용자 정보가 있으면 내 정보를 다시 조회하지 않는다", () => {
+    it("SSR 사용자 정보가 있으면 내 정보를 다시 조회하지 않는가?", () => {
         renderForm(fullInitialData);
 
         expect(fetchMyInfo).not.toHaveBeenCalled();
         expect(screen.getByText("profile:홍길동")).toBeTruthy();
     });
 
-    it("SSR 사용자 정보가 없으면 내 정보를 조회해 프로필에 반영한다", async () => {
+    it("SSR 사용자 정보가 없으면 내 정보를 조회해 프로필에 반영하는가?", async () => {
         renderForm({ userInfo: null, chatSessions: null, files: null });
 
         expect(await screen.findByText("profile:홍길동")).toBeTruthy();
         expect(fetchMyInfo).toHaveBeenCalledTimes(1);
     });
 
-    it("내 정보 조회에 실패하면 공통 오류 처리기로 넘긴다", async () => {
+    it("내 정보 조회에 실패하면 공통 오류 처리기로 넘기는가?", async () => {
         const error = new Error("fail");
         vi.mocked(fetchMyInfo).mockRejectedValue(error);
 
@@ -260,7 +260,7 @@ describe("DashboardForm", () => {
         });
     });
 
-    it("SSR 대화방 목록이 없으면 채팅 훅이 목록을 직접 조회하도록 설정한다", () => {
+    it("SSR 대화방 목록이 없으면 채팅 훅이 목록을 직접 조회하도록 설정하는가?", () => {
         renderForm({ userInfo: serverUser, chatSessions: null, files: null });
 
         expect(useDashboardChat).toHaveBeenCalledWith(
@@ -271,7 +271,7 @@ describe("DashboardForm", () => {
         );
     });
 
-    it("SSR 대화방 목록이 있으면 조회하지 않고 초기값으로 사용한다", () => {
+    it("SSR 대화방 목록이 있으면 조회하지 않고 초기값으로 사용하는가?", () => {
         renderForm(fullInitialData);
 
         expect(useDashboardChat).toHaveBeenCalledWith(
@@ -283,7 +283,7 @@ describe("DashboardForm", () => {
         );
     });
 
-    it("파일 입력은 숨겨진 다중 선택 input 으로 렌더링되고 ref 에 연결된다", () => {
+    it("파일 입력은 숨겨진 다중 선택 input 으로 렌더링되고 ref 에 연결되는가?", () => {
         const { container } = renderForm(fullInitialData);
 
         const input = container.querySelector("input[type='file']");
@@ -295,7 +295,7 @@ describe("DashboardForm", () => {
         expect(fileInputRef.current).toBe(input);
     });
 
-    it("파일을 선택하면 파일 업로드 핸들러를 호출한다", () => {
+    it("파일을 선택하면 파일 업로드 핸들러를 호출하는가?", () => {
         const { container } = renderForm(fullInitialData);
         const input = container.querySelector(
             "input[type='file']",
@@ -306,7 +306,7 @@ describe("DashboardForm", () => {
         expect(fileHook.handleFileUpload).toHaveBeenCalledTimes(1);
     });
 
-    it("프로필 카드에서 설정을 열고 모달에서 닫을 수 있다", () => {
+    it("프로필 카드에서 설정을 열고 모달에서 닫을 수 있는가?", () => {
         renderForm(fullInitialData);
 
         expect(screen.getByText("settings-closed")).toBeTruthy();
@@ -318,7 +318,7 @@ describe("DashboardForm", () => {
         expect(screen.getByText("settings-closed")).toBeTruthy();
     });
 
-    it("설정 모달의 로컬 캐시 초기화는 채팅 및 파일 상태를 모두 비운다", () => {
+    it("설정 모달의 로컬 캐시 초기화는 채팅 및 파일 상태를 모두 비우는가?", () => {
         renderForm(fullInitialData);
 
         fireEvent.click(screen.getByText("clear-cache"));
@@ -327,7 +327,7 @@ describe("DashboardForm", () => {
         expect(fileHook.clearFileState).toHaveBeenCalledTimes(1);
     });
 
-    it("답변 알림 배너에서 대화방을 선택하면 설정을 닫고 해당 채팅 경로로 이동한다", () => {
+    it("답변 알림 배너에서 대화방을 선택하면 설정을 닫고 해당 채팅 경로로 이동하는가?", () => {
         renderForm(fullInitialData);
         fireEvent.click(screen.getByText("profile:홍길동"));
 
@@ -338,7 +338,7 @@ describe("DashboardForm", () => {
         expect(routerMock.push).toHaveBeenCalledWith("/chat/s%201");
     });
 
-    it("답변 알림 배너를 닫으면 배너 상태를 비운다", () => {
+    it("답변 알림 배너를 닫으면 배너 상태를 비우는가?", () => {
         renderForm(fullInitialData);
 
         fireEvent.click(screen.getByText("dismiss"));
@@ -346,7 +346,7 @@ describe("DashboardForm", () => {
         expect(chatHook.setReplyBanner).toHaveBeenCalledWith(null);
     });
 
-    it("하위 컴포넌트가 사용할 셸 컨텍스트 값을 제공한다", () => {
+    it("하위 컴포넌트가 사용할 셸 컨텍스트 값을 제공하는가?", () => {
         const shell: { value?: ReturnType<typeof useDashboardShell> } = {};
         function Consumer() {
             shell.value = useDashboardShell();
@@ -366,7 +366,7 @@ describe("DashboardForm", () => {
         expect(shell.value?.isSettingsOpenRef.current).toBe(false);
     });
 
-    it("사이드바, 파일 패널, 중복 파일 모달에 상태를 전달한다", () => {
+    it("사이드바, 파일 패널, 중복 파일 모달에 상태를 전달하는가?", () => {
         renderForm(fullInitialData);
 
         expect(vi.mocked(ChatSidebar).mock.calls[0][0]).toEqual(

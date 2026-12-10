@@ -16,7 +16,7 @@ vi.mock("@/components/LoginForm", async () => {
 });
 
 describe("app/login/page.tsx", () => {
-    it("로그인 폼을 중앙 정렬된 main 안에 렌더링한다", async () => {
+    it("로그인 폼을 중앙 정렬된 main 안에 렌더링하는가?", async () => {
         const element = await LoginPage();
 
         expect(element.type).toBe("main");
@@ -27,7 +27,7 @@ describe("app/login/page.tsx", () => {
         expect(screen.getByTestId("login-form")).toBeTruthy();
     });
 
-    it("main 의 자식으로 LoginForm 컴포넌트를 사용한다", async () => {
+    it("main 의 자식으로 LoginForm 컴포넌트를 사용하는가?", async () => {
         const element = await LoginPage();
         const child = element.props.children as { type: unknown };
 

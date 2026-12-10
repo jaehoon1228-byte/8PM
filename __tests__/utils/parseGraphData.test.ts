@@ -18,7 +18,7 @@ describe("parseGraphDataFromText", () => {
     });
 
     describe("태그가 없는 경우", () => {
-        it("원문을 그대로 반환하고 차트 데이터는 비어 있다", () => {
+        it("원문을 그대로 반환하고 차트 데이터는 비어 있는가?", () => {
             const result = parseGraphDataFromText("일반 답변입니다.");
 
             expect(result).toEqual({
@@ -27,7 +27,7 @@ describe("parseGraphDataFromText", () => {
             });
         });
 
-        it("빈 문자열이면 빈 원문을 그대로 반환한다", () => {
+        it("빈 문자열이면 빈 원문을 그대로 반환하는가?", () => {
             expect(parseGraphDataFromText("")).toEqual({
                 cleanText: "",
                 chartData: [],
@@ -36,28 +36,28 @@ describe("parseGraphDataFromText", () => {
     });
 
     describe("차트 타입", () => {
-        it("type 속성이 없으면 bar 를 사용한다", () => {
+        it("type 속성이 없으면 bar 를 사용하는가?", () => {
             const result = parseGraphDataFromText(
                 withGraph('{"x":["a"],"y":[1]}'),
             );
             expect(result.chartType).toBe("bar");
         });
 
-        it("type 이 line 이면 line 을 사용한다 (대소문자 무관)", () => {
+        it("type 이 line 이면 line 을 사용하는가?", () => {
             const result = parseGraphDataFromText(
                 withGraph('{"x":["a"],"y":[1]}', "LINE"),
             );
             expect(result.chartType).toBe("line");
         });
 
-        it("알 수 없는 type 은 bar 를 사용한다", () => {
+        it("알 수 없는 type 은 bar 를 사용하는가?", () => {
             const result = parseGraphDataFromText(
                 withGraph('{"x":["a"],"y":[1]}', "pie"),
             );
             expect(result.chartType).toBe("bar");
         });
 
-        it("작은따옴표로 감싼 type 속성도 인식한다", () => {
+        it("작은따옴표로 감싼 type 속성도 인식하는가?", () => {
             const result = parseGraphDataFromText(
                 `<GraphData type='line'>{"x":["a"],"y":[1]}</GraphData>`,
             );
@@ -66,7 +66,7 @@ describe("parseGraphDataFromText", () => {
     });
 
     describe("차트 데이터", () => {
-        it("x, y 배열을 ChartDataPoint 목록으로 변환한다", () => {
+        it("x, y 배열을 ChartDataPoint 목록으로 변환하는가?", () => {
             const result = parseGraphDataFromText(
                 withGraph('{"x":["1월","2월"],"y":[10,20.5]}'),
             );
@@ -76,7 +76,7 @@ describe("parseGraphDataFromText", () => {
             ]);
         });
 
-        it("x 는 항상 문자열로 변환한다", () => {
+        it("x 는 항상 문자열로 변환하는가?", () => {
             const result = parseGraphDataFromText(
                 withGraph('{"x":[1,2],"y":[3,4]}'),
             );
@@ -86,7 +86,7 @@ describe("parseGraphDataFromText", () => {
             ]);
         });
 
-        it("숫자 문자열과 공백이 낀 숫자 문자열 Y 값은 숫자로 변환한다", () => {
+        it("숫자 문자열과 공백이 낀 숫자 문자열 Y 값은 숫자로 변환하는가?", () => {
             const result = parseGraphDataFromText(
                 withGraph('{"x":["a","b"],"y":["12.5"," 7 "]}'),
             );
@@ -96,7 +96,7 @@ describe("parseGraphDataFromText", () => {
             ]);
         });
 
-        it("숫자로 볼 수 없는 Y 값(null, 빈 문자열, 불리언, 일반 문자열, Infinity)은 건너뛴다", () => {
+        it("숫자로 볼 수 없는 Y 값(null, 빈 문자열, 불리언, 일반 문자열, Infinity)은 건너뛰는가?", () => {
             const result = parseGraphDataFromText(
                 withGraph(
                     '{"x":["a","b","c","d","e","f","g"],"y":[1,null,"",false,"abc","   ","Infinity"]}',
@@ -105,7 +105,7 @@ describe("parseGraphDataFromText", () => {
             expect(result.chartData).toEqual([{ x: "a", y: 1 }]);
         });
 
-        it("x 와 y 길이가 다르면 짧은 쪽에 맞춘다", () => {
+        it("x 와 y 길이가 다르면 짧은 쪽에 맞추는가?", () => {
             const result = parseGraphDataFromText(
                 withGraph('{"x":["a","b","c"],"y":[1,2]}'),
             );
@@ -115,20 +115,20 @@ describe("parseGraphDataFromText", () => {
             ]);
         });
 
-        it("마크다운 코드블록으로 감싼 JSON 도 파싱한다", () => {
+        it("마크다운 코드블록으로 감싼 JSON 도 파싱하는가?", () => {
             const json = '```json\n{"x":["a"],"y":[5]}\n```';
             const result = parseGraphDataFromText(withGraph(json));
             expect(result.chartData).toEqual([{ x: "a", y: 5 }]);
         });
 
-        it("x 또는 y 가 배열이 아니면 차트 데이터는 비어 있다", () => {
+        it("x 또는 y 가 배열이 아니면 차트 데이터는 비어 있는가?", () => {
             const result = parseGraphDataFromText(
                 withGraph('{"x":"a","y":[1]}'),
             );
             expect(result.chartData).toEqual([]);
         });
 
-        it("JSON 파싱에 실패하면 에러를 기록하고 차트 데이터는 비어 있다", () => {
+        it("JSON 파싱에 실패하면 에러를 기록하고 차트 데이터는 비어 있는가?", () => {
             const errorSpy = vi
                 .spyOn(console, "error")
                 .mockImplementation(() => {});
@@ -141,14 +141,14 @@ describe("parseGraphDataFromText", () => {
     });
 
     describe("표시용 텍스트 정리", () => {
-        it("태그를 제거하고 앞뒤 공백을 정리한다", () => {
+        it("태그를 제거하고 앞뒤 공백을 정리하는가?", () => {
             const result = parseGraphDataFromText(
                 withGraph('{"x":["a"],"y":[1]}'),
             );
             expect(result.cleanText).toBe("분석 결과입니다.\n\n끝");
         });
 
-        it("태그가 여러 개여도 모두 제거한다", () => {
+        it("태그가 여러 개여도 모두 제거하는가?", () => {
             const text = [
                 "첫 번째",
                 '<GraphData>{"x":["a"],"y":[1]}</GraphData>',
@@ -164,7 +164,7 @@ describe("parseGraphDataFromText", () => {
             expect(result.cleanText).toContain("두 번째");
         });
 
-        it("연속된 빈 줄 3개 이상은 빈 줄 하나로 줄인다", () => {
+        it("연속된 빈 줄 3개 이상은 빈 줄 하나로 줄이는가?", () => {
             const text = `앞\n\n\n\n<GraphData>{"x":[],"y":[]}</GraphData>\n\n\n\n뒤`;
 
             const result = parseGraphDataFromText(text);

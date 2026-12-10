@@ -43,7 +43,7 @@ function ShellConsumer() {
 }
 
 describe("DashboardShellContext", () => {
-    it("Provider 가 전달한 값을 하위 컴포넌트에서 읽을 수 있다", () => {
+    it("Provider 가 전달한 값을 하위 컴포넌트에서 읽을 수 있는가?", () => {
         const shell = createShellValue();
         render(
             <DashboardShellProvider value={shell}>
@@ -57,7 +57,7 @@ describe("DashboardShellContext", () => {
         expect(shell.getSessionTitle).toHaveBeenCalledWith("chat-1");
     });
 
-    it("하위 컴포넌트에서 액션을 호출하면 Provider 의 원본 함수가 실행된다", () => {
+    it("하위 컴포넌트에서 액션을 호출하면 Provider 의 원본 함수가 실행되는가?", () => {
         const shell = createShellValue();
         render(
             <DashboardShellProvider value={shell}>
@@ -70,7 +70,7 @@ describe("DashboardShellContext", () => {
         expect(shell.openFilePicker).toHaveBeenCalledTimes(1);
     });
 
-    it("Provider 가 전달한 객체 참조를 그대로 반환한다", () => {
+    it("Provider 가 전달한 객체 참조를 그대로 반환하는가?", () => {
         const shell = createShellValue();
         const wrapper = ({ children }: { children: ReactNode }) => (
             <DashboardShellProvider value={shell}>
@@ -83,7 +83,7 @@ describe("DashboardShellContext", () => {
         expect(result.current).toBe(shell);
     });
 
-    it("Provider 밖에서 사용하면 에러를 던진다", () => {
+    it("Provider 밖에서 사용하면 에러를 던지는가?", () => {
         vi.spyOn(console, "error").mockImplementation(() => {});
 
         expect(() => renderHook(() => useDashboardShell())).toThrow(

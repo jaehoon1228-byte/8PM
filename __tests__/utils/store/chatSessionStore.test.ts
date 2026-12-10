@@ -27,11 +27,11 @@ describe("chatSessionStore", () => {
     });
 
     describe("조회와 저장", () => {
-        it("저장된 적이 없는 사원은 빈 배열을 반환한다", () => {
+        it("저장된 적이 없는 사원은 빈 배열을 반환하는가?", () => {
             expect(getStoredChatSessions(20260041)).toEqual([]);
         });
 
-        it("사원별로 대화방 목록을 저장하고 조회한다", () => {
+        it("사원별로 대화방 목록을 저장하고 조회하는가?", () => {
             setStoredChatSessions(1, [session("a")]);
             setStoredChatSessions(2, [session("b"), session("c")]);
 
@@ -42,7 +42,7 @@ describe("chatSessionStore", () => {
             ]);
         });
 
-        it("같은 사원의 목록은 새 목록으로 교체된다", () => {
+        it("같은 사원의 목록은 새 목록으로 교체되는가?", () => {
             setStoredChatSessions(1, [session("a")]);
             setStoredChatSessions(1, [session("z")]);
 
@@ -51,7 +51,7 @@ describe("chatSessionStore", () => {
     });
 
     describe("removeStoredChatSessions", () => {
-        it("해당 사원의 목록만 삭제하고 다른 사원은 유지한다", () => {
+        it("해당 사원의 목록만 삭제하고 다른 사원은 유지하는가?", () => {
             setStoredChatSessions(1, [session("a")]);
             setStoredChatSessions(2, [session("b")]);
 
@@ -63,7 +63,7 @@ describe("chatSessionStore", () => {
     });
 
     describe("localStorage persist", () => {
-        it("mes-chat-sessions 키에 상태를 저장한다", () => {
+        it("mes-chat-sessions 키에 상태를 저장하는가?", () => {
             setStoredChatSessions(1, [session("a")]);
 
             const raw = localStorage.getItem("mes-chat-sessions");
@@ -74,7 +74,7 @@ describe("chatSessionStore", () => {
             expect(parsed.state.chatSessions[1][0].id).toBe("a");
         });
 
-        it("저장소에 있는 값을 rehydrate 로 복원한다", async () => {
+        it("저장소에 있는 값을 rehydrate 로 복원하는가?", async () => {
             localStorage.setItem(
                 "mes-chat-sessions",
                 JSON.stringify({

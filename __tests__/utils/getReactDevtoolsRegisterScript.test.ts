@@ -7,7 +7,7 @@ vi.mock("node:fs", () => ({
 }));
 
 describe("getReactDevtoolsRegisterScript", () => {
-    it("register.js 를 utf8 로 읽는다", () => {
+    it("register.js 를 utf8 로 읽는가?", () => {
         vi.mocked(readFileSync).mockReturnValue("const a = 1;");
 
         getReactDevtoolsRegisterScript();
@@ -19,7 +19,7 @@ describe("getReactDevtoolsRegisterScript", () => {
         expect(encoding).toBe("utf8");
     });
 
-    it("본문을 IIFE 로 감싼 classic script 문자열을 반환한다", () => {
+    it("본문을 IIFE 로 감싼 classic script 문자열을 반환하는가?", () => {
         vi.mocked(readFileSync).mockReturnValue("const a = 1;");
 
         const script = getReactDevtoolsRegisterScript();
@@ -27,7 +27,7 @@ describe("getReactDevtoolsRegisterScript", () => {
         expect(script).toBe(";(() => {\nconst a = 1;\n})();");
     });
 
-    it("ESM export 구문 줄은 제거한다", () => {
+    it("ESM export 구문 줄은 제거하는가?", () => {
         vi.mocked(readFileSync).mockReturnValue(
             "const a = 1;\nexport { a };\n",
         );
@@ -38,7 +38,7 @@ describe("getReactDevtoolsRegisterScript", () => {
         expect(script).toContain("const a = 1;");
     });
 
-    it("파일을 읽지 못하면 에러를 그대로 던진다", () => {
+    it("파일을 읽지 못하면 에러를 그대로 던지는가?", () => {
         vi.mocked(readFileSync).mockImplementation(() => {
             throw new Error("ENOENT");
         });

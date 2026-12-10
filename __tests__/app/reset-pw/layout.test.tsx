@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 import PasswordResetLayout from "@/app/reset-pw/layout";
 
 describe("app/reset-pw/layout.tsx", () => {
-    it("children 을 중앙 정렬된 main 안에 렌더링한다", () => {
+    it("children 을 중앙 정렬된 main 안에 렌더링하는가?", () => {
         const { container } = render(
             <PasswordResetLayout>
                 <div>재설정 폼</div>

@@ -24,7 +24,7 @@ describe("POST /api/v1/files/upload", () => {
         vi.spyOn(console, "log").mockImplementation(() => {});
     });
 
-    it("업로드된 파일의 이름과 확장자를 파일 메타데이터로 반환한다", async () => {
+    it("업로드된 파일의 이름과 확장자를 파일 메타데이터로 반환하는가?", async () => {
         const res = await upload(
             new File(["a,b\n1,2"], "a.csv", { type: "text/csv" }),
         );
@@ -38,21 +38,21 @@ describe("POST /api/v1/files/upload", () => {
         expect(body.fileData.uploadedAt).toEqual(expect.any(String));
     });
 
-    it("파일 이름에 점이 여러 개면 마지막 확장자를 파일 형식으로 사용한다", async () => {
+    it("파일 이름에 점이 여러 개면 마지막 확장자를 파일 형식으로 사용하는가?", async () => {
         const res = await upload(new File(["data"], "report.final.xlsx"));
         const body = await res.json();
 
         expect(body.fileData.fileType).toBe("xlsx");
     });
 
-    it("파싱 결과 목록은 빈 배열로 반환한다 (Mock)", async () => {
+    it("파싱 결과 목록은 빈 배열로 반환하는가?", async () => {
         const res = await upload(new File(["x"], "memo.pdf"));
         const body = await res.json();
 
         expect(body.parsedData).toEqual([]);
     });
 
-    it("file 필드가 없으면 기본 파일명 업로드문서.pdf 로 처리한다", async () => {
+    it("file 필드가 없으면 기본 파일명 업로드문서.pdf 로 처리하는가?", async () => {
         const res = await upload();
         const body = await res.json();
 
@@ -61,7 +61,7 @@ describe("POST /api/v1/files/upload", () => {
         expect(body.fileData.fileType).toBe("pdf");
     });
 
-    it("multipart 형식이 아닌 본문이면 400 과 실패 문구를 반환한다", async () => {
+    it("multipart 형식이 아닌 본문이면 400 과 실패 문구를 반환하는가?", async () => {
         const res = await POST(
             createRequest("/api/v1/files/upload", {
                 method: "POST",
@@ -74,7 +74,7 @@ describe("POST /api/v1/files/upload", () => {
         expect(body.message).toBe("파일 업로드 실패 (Mock)");
     });
 
-    it("file 필드가 파일이 아닌 문자열이면 400 을 반환한다", async () => {
+    it("file 필드가 파일이 아닌 문자열이면 400 을 반환하는가?", async () => {
         const formData = new FormData();
         formData.append("file", "plain-text");
         const res = await POST(

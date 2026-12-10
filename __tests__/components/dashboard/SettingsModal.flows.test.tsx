@@ -91,7 +91,7 @@ describe("SettingsModal 세부 흐름", () => {
     });
 
     describe("화면 이동", () => {
-        it("내 정보 관리 메뉴를 누르면 계정 상세 화면으로 이동한다", () => {
+        it("내 정보 관리 메뉴를 누르면 계정 상세 화면으로 이동하는가?", () => {
             renderModal();
 
             fireEvent.click(screen.getByText("내 정보 관리"));
@@ -103,7 +103,7 @@ describe("SettingsModal 세부 흐름", () => {
             expect(screen.getByText("테스트 회사")).toBeTruthy();
         });
 
-        it("계정 상세 화면에서 값이 없으면 기본 문구를 표시한다", () => {
+        it("계정 상세 화면에서 값이 없으면 기본 문구를 표시하는가?", () => {
             render(
                 <SettingsModal isOpen onClose={vi.fn()} userInfo={undefined} />,
             );
@@ -114,7 +114,7 @@ describe("SettingsModal 세부 흐름", () => {
             expect(screen.getByText("MES 스마트팩토리")).toBeTruthy();
         });
 
-        it("계정 상세 화면에서 권한 라벨과 생성일자를 한국어로 표시한다", () => {
+        it("계정 상세 화면에서 권한 라벨과 생성일자를 한국어로 표시하는가?", () => {
             renderModal();
 
             fireEvent.click(screen.getByText("내 정보 관리"));
@@ -125,7 +125,7 @@ describe("SettingsModal 세부 흐름", () => {
             expect(screen.getByText("20260041")).toBeTruthy();
         });
 
-        it("뒤로 버튼을 누르면 환경 설정 메인 화면으로 돌아간다", () => {
+        it("뒤로 버튼을 누르면 환경 설정 메인 화면으로 돌아가는가?", () => {
             renderModal();
             fireEvent.click(screen.getByText("내 정보 관리"));
 
@@ -136,13 +136,13 @@ describe("SettingsModal 세부 흐름", () => {
             ).toBeTruthy();
         });
 
-        it("메인 화면에는 뒤로 버튼이 없다", () => {
+        it("메인 화면에는 뒤로 버튼이 없는가?", () => {
             renderModal();
 
             expect(screen.queryByTitle("뒤로")).toBeNull();
         });
 
-        it("앱 버전 정보를 표시한다", () => {
+        it("앱 버전 정보를 표시하는가?", () => {
             renderModal();
 
             expect(screen.getByText("v1.0.0")).toBeTruthy();
@@ -150,7 +150,7 @@ describe("SettingsModal 세부 흐름", () => {
     });
 
     describe("관리자 페이지 이동", () => {
-        it("관리자 이상이면 관리자 페이지 버튼을 표시하고 모달을 닫은 뒤 이동한다", () => {
+        it("관리자 이상이면 관리자 페이지 버튼을 표시하고 모달을 닫은 뒤 이동하는가?", () => {
             const onClose = vi.fn();
             renderModal(managerInfo, onClose);
 
@@ -160,7 +160,7 @@ describe("SettingsModal 세부 흐름", () => {
             expect(routerMock.push).toHaveBeenCalledWith("/admin");
         });
 
-        it("하위관리자에게는 관리자 페이지 버튼을 표시하지 않는다", () => {
+        it("하위관리자에게는 관리자 페이지 버튼을 표시하지 않는가?", () => {
             renderModal(employeeInfo);
 
             expect(screen.queryByText("관리자 페이지")).toBeNull();
@@ -168,7 +168,7 @@ describe("SettingsModal 세부 흐름", () => {
     });
 
     describe("다크 모드", () => {
-        it("기본값(라이트)에서 다크 모드를 켜면 저장소와 html 클래스가 갱신된다", () => {
+        it("기본값(라이트)에서 다크 모드를 켜면 저장소와 html 클래스가 갱신되는가?", () => {
             renderModal();
 
             fireEvent.click(getToggle("다크 모드"));
@@ -180,7 +180,7 @@ describe("SettingsModal 세부 흐름", () => {
             expect(getToggle("다크 모드").className).toContain("bg-indigo-600");
         });
 
-        it("다크 모드에서 다시 누르면 라이트 테마로 돌아간다", () => {
+        it("다크 모드에서 다시 누르면 라이트 테마로 돌아가는가?", () => {
             usePreferenceStore.setState({ theme: ThemeMode.Dark });
             renderModal();
 
@@ -195,14 +195,14 @@ describe("SettingsModal 세부 흐름", () => {
             );
         });
 
-        it("저장된 다크 모드 설정으로 토글 초기 상태를 표시한다", () => {
+        it("저장된 다크 모드 설정으로 토글 초기 상태를 표시하는가?", () => {
             usePreferenceStore.setState({ theme: ThemeMode.Dark });
             renderModal();
 
             expect(getToggle("다크 모드").className).toContain("bg-indigo-600");
         });
 
-        it("다른 곳에서 설정이 바뀌어 PREFERENCES_EVENT 가 발생하면 토글 상태를 동기화한다", () => {
+        it("다른 곳에서 설정이 바뀌어 PREFERENCES_EVENT 가 발생하면 토글 상태를 동기화하는가?", () => {
             renderModal();
 
             act(() => {
@@ -213,7 +213,7 @@ describe("SettingsModal 세부 흐름", () => {
             expect(getToggle("다크 모드").className).toContain("bg-indigo-600");
         });
 
-        it("모달을 닫으면 이벤트 리스너를 해제하여 더 이상 상태를 갱신하지 않는다", () => {
+        it("모달을 닫으면 이벤트 리스너를 해제하여 더 이상 상태를 갱신하지 않는가?", () => {
             const { unmount } = renderModal();
             const removeSpy = vi.spyOn(window, "removeEventListener");
 
@@ -227,7 +227,7 @@ describe("SettingsModal 세부 흐름", () => {
     });
 
     describe("푸시 알림", () => {
-        it("알림을 켤 때 권한이 아직 기본 상태면 브라우저 권한을 요청한다", async () => {
+        it("알림을 켤 때 권한이 아직 기본 상태면 브라우저 권한을 요청하는가?", async () => {
             renderModal();
 
             fireEvent.click(getToggle("푸시 알림"));
@@ -239,7 +239,7 @@ describe("SettingsModal 세부 흐름", () => {
             expect(getToggle("푸시 알림").className).toContain("bg-indigo-600");
         });
 
-        it("이미 권한이 허용된 상태면 권한을 다시 요청하지 않는다", async () => {
+        it("이미 권한이 허용된 상태면 권한을 다시 요청하지 않는가?", async () => {
             Object.defineProperty(Notification, "permission", {
                 value: "granted",
                 configurable: true,
@@ -254,7 +254,7 @@ describe("SettingsModal 세부 흐름", () => {
             expect(Notification.requestPermission).not.toHaveBeenCalled();
         });
 
-        it("알림을 끄면 저장된 설정이 꺼지고 권한은 요청하지 않는다", async () => {
+        it("알림을 끄면 저장된 설정이 꺼지고 권한은 요청하지 않는가?", async () => {
             usePreferenceStore.setState({ notifications: true });
             renderModal();
 
@@ -268,7 +268,7 @@ describe("SettingsModal 세부 흐름", () => {
     });
 
     describe("로그아웃", () => {
-        it("백엔드 로그아웃이 실패해도 로그인 페이지로 이동한다 (finally)", async () => {
+        it("백엔드 로그아웃이 실패해도 로그인 페이지로 이동하는가?", async () => {
             vi.mocked(logout).mockRejectedValue(new Error("server down"));
             renderModal();
 
@@ -282,7 +282,7 @@ describe("SettingsModal 세부 흐름", () => {
     });
 
     describe("닫기", () => {
-        it("헤더의 닫기 버튼을 누르면 onClose 를 호출한다", () => {
+        it("헤더의 닫기 버튼을 누르면 onClose 를 호출하는가?", () => {
             const onClose = vi.fn();
             renderModal(managerInfo, onClose);
 
@@ -291,7 +291,7 @@ describe("SettingsModal 세부 흐름", () => {
             expect(onClose).toHaveBeenCalledTimes(1);
         });
 
-        it("배경을 누르면 onClose 를 호출하고, 카드 내부 클릭은 닫지 않는다", () => {
+        it("배경을 누르면 onClose 를 호출하고, 카드 내부 클릭은 닫지 않는가?", () => {
             const onClose = vi.fn();
             renderModal(managerInfo, onClose);
 
@@ -306,7 +306,7 @@ describe("SettingsModal 세부 흐름", () => {
             expect(onClose).toHaveBeenCalledTimes(1);
         });
 
-        it("계정 상세 화면에서 닫으면 다시 열었을 때 메인 화면으로 초기화된다", () => {
+        it("계정 상세 화면에서 닫으면 다시 열었을 때 메인 화면으로 초기화되는가?", () => {
             const onClose = vi.fn();
             const { rerender } = renderModal(managerInfo, onClose);
             fireEvent.click(screen.getByText("내 정보 관리"));

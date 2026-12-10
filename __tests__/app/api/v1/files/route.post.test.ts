@@ -33,7 +33,7 @@ describe("POST /api/v1/files (업로드)", () => {
         resetMockDb();
     });
 
-    it("하위관리자가 개인 파일을 업로드하면 200 과 파일 메타데이터를 반환한다", async () => {
+    it("하위관리자가 개인 파일을 업로드하면 200 과 파일 메타데이터를 반환하는가?", async () => {
         const res = await upload(
             new File(["x"], "memo.pdf"),
             "",
@@ -49,13 +49,13 @@ describe("POST /api/v1/files (업로드)", () => {
         expect(body.fileData.employeeId).toBe(SEED_USERS.user.employeeId);
     });
 
-    it("업로드한 파일은 DB 의 맨 앞에 저장된다", async () => {
+    it("업로드한 파일은 DB 의 맨 앞에 저장되는가?", async () => {
         await upload(new File(["x"], "new-doc.docx"), "", SEED_USERS.user);
 
         expect(getMockDb().files[0].originName).toBe("new-doc.docx");
     });
 
-    it("확장자는 대소문자와 무관하게 허용한다", async () => {
+    it("확장자는 대소문자와 무관하게 허용하는가?", async () => {
         const res = await upload(
             new File(["x"], "REPORT.PDF"),
             "",
@@ -68,7 +68,7 @@ describe("POST /api/v1/files (업로드)", () => {
     });
 
     it.each(["pdf", "docx", "xlsx", "pptx", "csv"])(
-        "허용 확장자 %s 는 업로드할 수 있다",
+        "허용 확장자 %s 는 업로드할 수 있는가?",
         async (ext) => {
             const res = await upload(
                 new File(["x"], `file-${ext}-${Math.random()}.${ext}`),
@@ -80,7 +80,7 @@ describe("POST /api/v1/files (업로드)", () => {
         },
     );
 
-    it("허용되지 않은 확장자는 400 을 반환한다", async () => {
+    it("허용되지 않은 확장자는 400 을 반환하는가?", async () => {
         const res = await upload(
             new File(["x"], "run.exe"),
             "",
@@ -95,7 +95,7 @@ describe("POST /api/v1/files (업로드)", () => {
         expect(body.fileData).toBeNull();
     });
 
-    it("파일이 없으면 400 을 반환한다", async () => {
+    it("파일이 없으면 400 을 반환하는가?", async () => {
         const res = await upload(undefined, "", SEED_USERS.user);
         const body = await res.json();
 
@@ -103,7 +103,7 @@ describe("POST /api/v1/files (업로드)", () => {
         expect(body.message).toBe("파일이 올바르지 않습니다.");
     });
 
-    it("10MB 를 초과하는 파일은 413 을 반환한다", async () => {
+    it("10MB 를 초과하는 파일은 413 을 반환하는가?", async () => {
         const big = new File([new Uint8Array(10 * MB + 1)], "big.pdf");
         const res = await upload(big, "", SEED_USERS.user);
         const body = await res.json();
@@ -112,14 +112,14 @@ describe("POST /api/v1/files (업로드)", () => {
         expect(body.message).toBe("파일 크기는 10MB를 초과할 수 없습니다.");
     });
 
-    it("정확히 10MB 인 파일은 허용한다", async () => {
+    it("정확히 10MB 인 파일은 허용하는가?", async () => {
         const exact = new File([new Uint8Array(10 * MB)], "exact.pdf");
         const res = await upload(exact, "", SEED_USERS.user);
 
         expect(res.status).toBe(200);
     });
 
-    it("같은 사원이 같은 이름의 개인 파일을 다시 올리면 409 를 반환한다 (대소문자 무시)", async () => {
+    it("같은 사원이 같은 이름의 개인 파일을 다시 올리면 409 를 반환하는가?", async () => {
         const existing = getMockDb().files.find(
             (f) =>
                 !f.shared &&
@@ -139,7 +139,7 @@ describe("POST /api/v1/files (업로드)", () => {
         expect(body.message).toBe("이미 업로드한 파일이 존재합니다.");
     });
 
-    it("하위관리자는 공용 파일을 업로드할 수 없다 (403)", async () => {
+    it("하위관리자는 공용 파일을 업로드할 수 없는가?", async () => {
         const res = await upload(
             new File(["x"], "shared.pdf"),
             "shared=true",
@@ -153,7 +153,7 @@ describe("POST /api/v1/files (업로드)", () => {
         );
     });
 
-    it("중간관리자가 공용 파일을 올리면 shared 로 저장된다", async () => {
+    it("중간관리자가 공용 파일을 올리면 shared 로 저장되는가?", async () => {
         const res = await upload(
             new File(["x"], "company-rule.pdf"),
             "shared=true",
@@ -166,7 +166,7 @@ describe("POST /api/v1/files (업로드)", () => {
         expect(body.fileData.fileId).toMatch(/^shared-file-/);
     });
 
-    it("이미 존재하는 공용 파일 이름이면 409 를 반환한다", async () => {
+    it("이미 존재하는 공용 파일 이름이면 409 를 반환하는가?", async () => {
         const existing = getMockDb().files.find(
             (f) => f.shared && f.companyId === 10,
         );
@@ -183,7 +183,7 @@ describe("POST /api/v1/files (업로드)", () => {
         expect(body.message).toBe("이미 존재하는 파일입니다.");
     });
 
-    it("CSV 파일은 본문을 공백 정리 후 300자까지 파싱 데이터로 보관한다", async () => {
+    it("CSV 파일은 본문을 공백 정리 후 300자까지 파싱 데이터로 보관하는가?", async () => {
         const csv = `공정,값\n${"가".repeat(400)}`;
         const res = await upload(
             new File([csv], "data.csv", { type: "text/csv" }),
@@ -199,7 +199,7 @@ describe("POST /api/v1/files (업로드)", () => {
         );
     });
 
-    it("바이너리 파일은 안내 문구를 파싱 데이터로 사용한다", async () => {
+    it("바이너리 파일은 안내 문구를 파싱 데이터로 사용하는가?", async () => {
         const res = await upload(
             new File(["%PDF"], "manual.pdf"),
             "",
@@ -212,7 +212,7 @@ describe("POST /api/v1/files (업로드)", () => {
         );
     });
 
-    it("최고관리자는 targetCompanyId 와 targetEmployeeId 로 대상 사원의 파일을 올릴 수 있다", async () => {
+    it("최고관리자는 targetCompanyId 와 targetEmployeeId 로 대상 사원의 파일을 올릴 수 있는가?", async () => {
         const res = await upload(
             new File(["x"], "for-other.pdf"),
             `targetCompanyId=20&targetEmployeeId=${SEED_USERS.otherCompanyUser.employeeId}`,
@@ -227,7 +227,7 @@ describe("POST /api/v1/files (업로드)", () => {
         );
     });
 
-    it("중간관리자가 targetEmployeeId 를 지정하면 해당 사원 명의로 저장된다", async () => {
+    it("중간관리자가 targetEmployeeId 를 지정하면 해당 사원 명의로 저장되는가?", async () => {
         const res = await upload(
             new File(["x"], "for-user.pdf"),
             `targetEmployeeId=${SEED_USERS.user.employeeId}`,

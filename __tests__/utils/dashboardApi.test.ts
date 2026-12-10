@@ -90,11 +90,11 @@ describe("dashboardApi", () => {
     });
 
     describe("isSessionExpired", () => {
-        it("401 HTTP 에러이면 true 를 반환한다", () => {
+        it("401 HTTP 에러이면 true 를 반환하는가?", () => {
             expect(isSessionExpired(createHttpError(401))).toBe(true);
         });
 
-        it("다른 상태 코드나 일반 에러이면 false 를 반환한다", () => {
+        it("다른 상태 코드나 일반 에러이면 false 를 반환하는가?", () => {
             expect(isSessionExpired(createHttpError(403))).toBe(false);
             expect(isSessionExpired(new Error("401"))).toBe(false);
             expect(isSessionExpired(null)).toBe(false);
@@ -102,7 +102,7 @@ describe("dashboardApi", () => {
     });
 
     describe("extractErrorMessage", () => {
-        it("문자열 본문이면 그대로 메시지로 사용한다", async () => {
+        it("문자열 본문이면 그대로 메시지로 사용하는가?", async () => {
             const error = createHttpError(400, "파일이 너무 큽니다.");
 
             expect(await extractErrorMessage(error, "기본")).toBe(
@@ -110,7 +110,7 @@ describe("dashboardApi", () => {
             );
         });
 
-        it("객체 본문의 message 필드를 우선 사용한다", async () => {
+        it("객체 본문의 message 필드를 우선 사용하는가?", async () => {
             const error = createHttpError(400, {
                 message: "메시지",
                 error: "에러",
@@ -119,7 +119,7 @@ describe("dashboardApi", () => {
             expect(await extractErrorMessage(error, "기본")).toBe("메시지");
         });
 
-        it("message 가 없거나 비어 있으면 error 필드를 사용한다", async () => {
+        it("message 가 없거나 비어 있으면 error 필드를 사용하는가?", async () => {
             expect(
                 await extractErrorMessage(
                     createHttpError(400, { error: "에러" }),
@@ -134,7 +134,7 @@ describe("dashboardApi", () => {
             ).toBe("에러");
         });
 
-        it("파일 업로드 오류 배열이면 첫 번째 원소의 message 를 사용한다", async () => {
+        it("파일 업로드 오류 배열이면 첫 번째 원소의 message 를 사용하는가?", async () => {
             const error = createHttpError(400, [
                 {
                     message: "지원하지 않는 형식입니다.",
@@ -149,7 +149,7 @@ describe("dashboardApi", () => {
             );
         });
 
-        it("본문이 비었거나 메시지를 찾을 수 없으면 fallback 을 사용한다", async () => {
+        it("본문이 비었거나 메시지를 찾을 수 없으면 fallback 을 사용하는가?", async () => {
             expect(
                 await extractErrorMessage(createHttpError(500), "기본"),
             ).toBe("기본");
@@ -173,13 +173,13 @@ describe("dashboardApi", () => {
             ).toBe("기본");
         });
 
-        it("HTTP 에러가 아닌 Error 는 그 메시지를 사용한다", async () => {
+        it("HTTP 에러가 아닌 Error 는 그 메시지를 사용하는가?", async () => {
             expect(
                 await extractErrorMessage(new Error("네트워크 끊김"), "기본"),
             ).toBe("네트워크 끊김");
         });
 
-        it("메시지가 빈 Error 나 Error 가 아닌 값이면 fallback 을 사용한다", async () => {
+        it("메시지가 빈 Error 나 Error 가 아닌 값이면 fallback 을 사용하는가?", async () => {
             expect(await extractErrorMessage(new Error(""), "기본")).toBe(
                 "기본",
             );
@@ -188,7 +188,7 @@ describe("dashboardApi", () => {
     });
 
     describe("사용자 정보", () => {
-        it("내 정보를 조회하고 생성일을 ZonedDateTime 으로 변환한다", async () => {
+        it("내 정보를 조회하고 생성일을 ZonedDateTime 으로 변환하는가?", async () => {
             stubFetchRoutes({
                 [`GET ${ENDPOINTS.me}`]: () =>
                     jsonResponse({
@@ -209,7 +209,7 @@ describe("dashboardApi", () => {
             );
         });
 
-        it("관리자 사용자 목록을 조회한다", async () => {
+        it("관리자 사용자 목록을 조회하는가?", async () => {
             stubFetchRoutes({
                 [`GET ${ENDPOINTS.users}`]: () =>
                     jsonResponse([
@@ -228,7 +228,7 @@ describe("dashboardApi", () => {
             expect(users.map((u) => u.employeeId)).toEqual([1]);
         });
 
-        it("계정 생성은 응답 본문 텍스트를 반환한다", async () => {
+        it("계정 생성은 응답 본문 텍스트를 반환하는가?", async () => {
             const fetchMock = stubFetchRoutes({
                 [`POST ${ENDPOINTS.users}`]: () => textResponse("생성 완료"),
             });
@@ -248,7 +248,7 @@ describe("dashboardApi", () => {
     });
 
     describe("대화방", () => {
-        it("대화방 목록을 조회해 ChatSession 으로 변환한다", async () => {
+        it("대화방 목록을 조회해 ChatSession 으로 변환하는가?", async () => {
             stubFetchRoutes({
                 [`GET ${ENDPOINTS.chatSessions}`]: () =>
                     jsonResponse([
@@ -269,7 +269,7 @@ describe("dashboardApi", () => {
             ]);
         });
 
-        it("목록 API 가 404 이면 에러 대신 빈 배열을 반환한다", async () => {
+        it("목록 API 가 404 이면 에러 대신 빈 배열을 반환하는가?", async () => {
             stubFetchRoutes({
                 [`GET ${ENDPOINTS.chatSessions}`]: () => emptyResponse(404),
             });
@@ -277,7 +277,7 @@ describe("dashboardApi", () => {
             expect(await fetchChatSessions()).toEqual([]);
         });
 
-        it("목록 API 가 405 이면 에러 대신 빈 배열을 반환한다", async () => {
+        it("목록 API 가 405 이면 에러 대신 빈 배열을 반환하는가?", async () => {
             stubFetchRoutes({
                 [`GET ${ENDPOINTS.chatSessions}`]: () => emptyResponse(405),
             });
@@ -285,7 +285,7 @@ describe("dashboardApi", () => {
             expect(await fetchChatSessions()).toEqual([]);
         });
 
-        it("목록 API 가 그 밖의 오류이면 에러를 던진다", async () => {
+        it("목록 API 가 그 밖의 오류이면 에러를 던지는가?", async () => {
             stubFetchRoutes({
                 [`GET ${ENDPOINTS.chatSessions}`]: () => emptyResponse(403),
             });
@@ -293,7 +293,7 @@ describe("dashboardApi", () => {
             await expect(fetchChatSessions()).rejects.toThrow();
         });
 
-        it("새 대화방을 생성하면 제목을 본문으로 보내고 로드 완료 상태로 반환한다", async () => {
+        it("새 대화방을 생성하면 제목을 본문으로 보내고 로드 완료 상태로 반환하는가?", async () => {
             const fetchMock = stubFetchRoutes({
                 [`POST ${ENDPOINTS.createSession}`]: () =>
                     jsonResponse({
@@ -318,7 +318,7 @@ describe("dashboardApi", () => {
             });
         });
 
-        it("임시 대화방(temp-)은 서버 요청 없이 삭제를 끝낸다", async () => {
+        it("임시 대화방(temp-)은 서버 요청 없이 삭제를 끝내는가?", async () => {
             const fetchMock = stubFetchRoutes({});
 
             await deleteChatSession("temp-123");
@@ -326,7 +326,7 @@ describe("dashboardApi", () => {
             expect(fetchMock).not.toHaveBeenCalled();
         });
 
-        it("대화방을 삭제한다", async () => {
+        it("대화방을 삭제하는가?", async () => {
             const fetchMock = stubFetchRoutes({
                 [`DELETE ${ENDPOINTS.deleteSession("abc")}`]: () =>
                     emptyResponse(204),
@@ -337,7 +337,7 @@ describe("dashboardApi", () => {
             expect(fetchMock).toHaveBeenCalledTimes(1);
         });
 
-        it("백엔드 미구현 응답(404, 405)이면 오류 없이 삭제를 끝낸다", async () => {
+        it("백엔드 미구현 응답(404, 405)이면 오류 없이 삭제를 끝내는가?", async () => {
             stubFetchRoutes({
                 [`DELETE ${ENDPOINTS.deleteSession("a404")}`]: () =>
                     emptyResponse(404),
@@ -349,7 +349,7 @@ describe("dashboardApi", () => {
             await expect(deleteChatSession("a405")).resolves.toBeUndefined();
         });
 
-        it("그 밖의 실패(403 등)는 에러를 던진다", async () => {
+        it("그 밖의 실패(403 등)는 에러를 던지는가?", async () => {
             stubFetchRoutes({
                 [`DELETE ${ENDPOINTS.deleteSession("a403")}`]: () =>
                     emptyResponse(403),
@@ -358,7 +358,7 @@ describe("dashboardApi", () => {
             await expect(deleteChatSession("a403")).rejects.toThrow();
         });
 
-        it("과거 대화 내역을 조회해 메시지로 변환하며 시각은 원본 문자열을 유지한다", async () => {
+        it("과거 대화 내역을 조회해 메시지로 변환하며 시각은 원본 문자열을 유지하는가?", async () => {
             stubFetchRoutes({
                 [`GET ${ENDPOINTS.chatHistories("s1")}`]: () =>
                     jsonResponse([
@@ -383,7 +383,7 @@ describe("dashboardApi", () => {
             ]);
         });
 
-        it("질문을 보내면 message 본문으로 전송하고 답변을 메시지로 반환한다", async () => {
+        it("질문을 보내면 message 본문으로 전송하고 답변을 메시지로 반환하는가?", async () => {
             const fetchMock = stubFetchRoutes({
                 [`POST ${ENDPOINTS.askToLlm("s1")}`]: () =>
                     jsonResponse({
@@ -409,7 +409,7 @@ describe("dashboardApi", () => {
     });
 
     describe("로컬 파일 메타데이터 저장", () => {
-        it("회사 공용 파일과 사원 개별 파일을 저장하고 조회한다", () => {
+        it("회사 공용 파일과 사원 개별 파일을 저장하고 조회하는가?", () => {
             setStoredSharedFiles(10, [uploaded("s1", { shared: true })]);
             setStoredPersonalFiles(1, [uploaded("p1")]);
 
@@ -419,7 +419,7 @@ describe("dashboardApi", () => {
             expect(getStoredPersonalFiles(99)).toEqual([]);
         });
 
-        it("removeStoredPersonalFiles 는 사원의 개별 파일을 지운다", () => {
+        it("removeStoredPersonalFiles 는 사원의 개별 파일을 지우는가?", () => {
             setStoredPersonalFiles(1, [uploaded("p1")]);
 
             removeStoredPersonalFiles(1);
@@ -429,7 +429,7 @@ describe("dashboardApi", () => {
     });
 
     describe("개인 파일", () => {
-        it("내 파일 목록에서 공용 파일과 다른 사원의 파일을 제외한다", async () => {
+        it("내 파일 목록에서 공용 파일과 다른 사원의 파일을 제외하는가?", async () => {
             stubFetchRoutes({
                 [`GET ${ENDPOINTS.files}`]: () =>
                     jsonResponse([
@@ -445,7 +445,7 @@ describe("dashboardApi", () => {
             expect(files.map((f) => f.id)).toEqual(["mine", "noemp"]);
         });
 
-        it("업로드 응답이 객체이면 파일 메타데이터를 반환하고 공용/대상 정보를 반영한다", async () => {
+        it("업로드 응답이 객체이면 파일 메타데이터를 반환하고 공용/대상 정보를 반영하는가?", async () => {
             const fetchMock = stubFetchRoutes({
                 "POST /api/v1/files?shared=true&targetEmployeeId=20260101&targetCompanyId=10":
                     () =>
@@ -468,7 +468,7 @@ describe("dashboardApi", () => {
             expect(fetchMock).toHaveBeenCalledTimes(1);
         });
 
-        it("업로드 응답이 배열이면 첫 번째 원소를 사용한다", async () => {
+        it("업로드 응답이 배열이면 첫 번째 원소를 사용하는가?", async () => {
             stubFetchRoutes({
                 "POST /api/v1/files?shared=false": () =>
                     jsonResponse([
@@ -486,7 +486,7 @@ describe("dashboardApi", () => {
             expect(result.shared).toBe(false);
         });
 
-        it("업로드 응답에 fileData 가 없으면 서버 메시지로 에러를 던진다", async () => {
+        it("업로드 응답에 fileData 가 없으면 서버 메시지로 에러를 던지는가?", async () => {
             stubFetchRoutes({
                 "POST /api/v1/files?shared=false": () =>
                     jsonResponse({
@@ -501,7 +501,7 @@ describe("dashboardApi", () => {
             ).rejects.toThrow("서버 지연");
         });
 
-        it("업로드 응답 메시지도 없으면 기본 안내 메시지로 에러를 던진다", async () => {
+        it("업로드 응답 메시지도 없으면 기본 안내 메시지로 에러를 던지는가?", async () => {
             stubFetchRoutes({
                 "POST /api/v1/files?shared=false": () =>
                     jsonResponse({
@@ -516,7 +516,7 @@ describe("dashboardApi", () => {
             ).rejects.toThrow("파일 업로드가 지연되고 있습니다.");
         });
 
-        it("여러 파일을 업로드할 때 일부가 실패해도 나머지는 계속 올리고 실패 사유를 모은다", async () => {
+        it("여러 파일을 업로드할 때 일부가 실패해도 나머지는 계속 올리고 실패 사유를 모으는가?", async () => {
             let calls = 0;
             stubFetchRoutes({
                 "POST /api/v1/files?shared=false": () => {
@@ -544,7 +544,7 @@ describe("dashboardApi", () => {
             expect(result.failed[0].reason).toBe("지원하지 않는 형식");
         });
 
-        it("업로드 중 세션이 만료되면 에러를 그대로 던진다", async () => {
+        it("업로드 중 세션이 만료되면 에러를 그대로 던지는가?", async () => {
             stubFetchRoutes({
                 [REFRESH_KEY]: () => emptyResponse(401),
                 "POST /api/v1/files?shared=false": () => emptyResponse(401),
@@ -557,7 +557,7 @@ describe("dashboardApi", () => {
             expect(isSessionExpired(error)).toBe(true);
         });
 
-        it("파일을 삭제하고 삭제 응답을 반환한다", async () => {
+        it("파일을 삭제하고 삭제 응답을 반환하는가?", async () => {
             stubFetchRoutes({
                 [`DELETE ${ENDPOINTS.deleteFile("f1")}`]: () =>
                     jsonResponse({
@@ -574,7 +574,7 @@ describe("dashboardApi", () => {
     });
 
     describe("관리자 기능", () => {
-        it("사용자를 삭제하면 companyId 쿼리 없이 요청하고 로컬 데이터도 지운다", async () => {
+        it("사용자를 삭제하면 companyId 쿼리 없이 요청하고 로컬 데이터도 지우는가?", async () => {
             const fetchMock = stubFetchRoutes({
                 [`DELETE ${ENDPOINTS.deleteUser(20260101)}`]: () =>
                     textResponse("삭제 완료"),
@@ -594,7 +594,7 @@ describe("dashboardApi", () => {
             expect(getStoredChatSessions(20260101)).toEqual([]);
         });
 
-        it("최고관리자가 다른 회사 사원을 지울 때는 companyId 쿼리를 함께 보낸다", async () => {
+        it("최고관리자가 다른 회사 사원을 지울 때는 companyId 쿼리를 함께 보내는가?", async () => {
             stubFetchRoutes({
                 [`DELETE ${ENDPOINTS.deleteUser(20260201)}?companyId=20`]: () =>
                     textResponse("삭제 완료"),
@@ -605,7 +605,7 @@ describe("dashboardApi", () => {
             );
         });
 
-        it("회사 공용 파일 목록은 회사 기준으로 걸러 내고 로컬에 저장한다", async () => {
+        it("회사 공용 파일 목록은 회사 기준으로 걸러 내고 로컬에 저장하는가?", async () => {
             stubFetchRoutes({
                 [`GET ${ENDPOINTS.files}?shared=true&companyId=10`]: () =>
                     jsonResponse([
@@ -623,7 +623,7 @@ describe("dashboardApi", () => {
             expect(getStoredSharedFiles(10).map((f) => f.id)).toEqual(["s1"]);
         });
 
-        it("회사 공용 파일 조회가 세션 만료가 아닌 실패이면 로컬 목록을 반환한다", async () => {
+        it("회사 공용 파일 조회가 세션 만료가 아닌 실패이면 로컬 목록을 반환하는가?", async () => {
             setStoredSharedFiles(10, [
                 uploaded("cached", { shared: true, companyId: 10 }),
             ]);
@@ -637,7 +637,7 @@ describe("dashboardApi", () => {
             expect(files.map((f) => f.id)).toEqual(["cached"]);
         });
 
-        it("회사 공용 파일 조회에서 세션이 만료되면 에러를 그대로 던진다", async () => {
+        it("회사 공용 파일 조회에서 세션이 만료되면 에러를 그대로 던지는가?", async () => {
             stubFetchRoutes({
                 [REFRESH_KEY]: () => emptyResponse(401),
                 [`GET ${ENDPOINTS.files}?shared=true&companyId=10`]: () =>
@@ -651,7 +651,7 @@ describe("dashboardApi", () => {
             expect(isSessionExpired(error)).toBe(true);
         });
 
-        it("특정 사원의 개별 파일은 공용 파일과 다른 사원 파일을 제외한다", async () => {
+        it("특정 사원의 개별 파일은 공용 파일과 다른 사원 파일을 제외하는가?", async () => {
             stubFetchRoutes({
                 [`GET ${ENDPOINTS.files}?employeeId=20260101&companyId=10`]:
                     () =>
@@ -682,7 +682,7 @@ describe("dashboardApi", () => {
             ]);
         });
 
-        it("사원 개별 파일 조회가 실패하면 로컬 목록을 반환한다", async () => {
+        it("사원 개별 파일 조회가 실패하면 로컬 목록을 반환하는가?", async () => {
             setStoredPersonalFiles(20260101, [
                 uploaded("cachedP", { employeeId: 20260101 }),
             ]);
@@ -696,7 +696,7 @@ describe("dashboardApi", () => {
             expect(files.map((f) => f.id)).toEqual(["cachedP"]);
         });
 
-        it("사원 개별 파일 조회에서 세션이 만료되면 에러를 그대로 던진다", async () => {
+        it("사원 개별 파일 조회에서 세션이 만료되면 에러를 그대로 던지는가?", async () => {
             stubFetchRoutes({
                 [REFRESH_KEY]: () => emptyResponse(401),
                 [`GET ${ENDPOINTS.files}?employeeId=20260101&companyId=10`]:
@@ -711,7 +711,7 @@ describe("dashboardApi", () => {
             expect(isSessionExpired(error)).toBe(true);
         });
 
-        it("전 사원 파일을 한 번에 조회해 사원별로 묶는다", async () => {
+        it("전 사원 파일을 한 번에 조회해 사원별로 묶는가?", async () => {
             stubFetchRoutes({
                 [`GET ${ENDPOINTS.files}?allCompany=true&companyId=10`]: () =>
                     jsonResponse([
@@ -745,7 +745,7 @@ describe("dashboardApi", () => {
             expect(getStoredPersonalFiles(2).map((f) => f.id)).toEqual(["a2"]);
         });
 
-        it("전 사원 파일 조회가 실패하면 로컬 목록으로 채운 맵을 반환한다", async () => {
+        it("전 사원 파일 조회가 실패하면 로컬 목록으로 채운 맵을 반환하는가?", async () => {
             setStoredPersonalFiles(1, [uploaded("cachedA", { employeeId: 1 })]);
             stubFetchRoutes({
                 [`GET ${ENDPOINTS.files}?allCompany=true&companyId=10`]: () =>
@@ -758,7 +758,7 @@ describe("dashboardApi", () => {
             expect(map[2]).toEqual([]);
         });
 
-        it("전 사원 파일 조회에서 세션이 만료되면 에러를 그대로 던진다", async () => {
+        it("전 사원 파일 조회에서 세션이 만료되면 에러를 그대로 던지는가?", async () => {
             stubFetchRoutes({
                 [REFRESH_KEY]: () => emptyResponse(401),
                 [`GET ${ENDPOINTS.files}?allCompany=true&companyId=10`]: () =>
@@ -775,7 +775,7 @@ describe("dashboardApi", () => {
     });
 
     describe("logout", () => {
-        it("본문 없이 쿠키 포함 요청으로 로그아웃 API 를 호출하고 재발급 요청은 보내지 않는다", async () => {
+        it("본문 없이 쿠키 포함 요청으로 로그아웃 API 를 호출하고 재발급 요청은 보내지 않는가?", async () => {
             const fetchMock = stubFetchRoutes({
                 [`POST ${ENDPOINTS.logout}`]: () => emptyResponse(200),
             });
@@ -789,7 +789,7 @@ describe("dashboardApi", () => {
             expect(request.body).toBeNull();
         });
 
-        it("로그아웃 API 가 400 이나 401 을 응답해도 오류 없이 정리까지 끝낸다", async () => {
+        it("로그아웃 API 가 400 이나 401 을 응답해도 오류 없이 정리까지 끝내는가?", async () => {
             stubFetchRoutes({
                 [`POST ${ENDPOINTS.logout}`]: () => emptyResponse(400),
             });
@@ -801,7 +801,7 @@ describe("dashboardApi", () => {
             expect(usePreferenceStore.getState().theme).toBe(ThemeMode.Light);
         });
 
-        it("요청 자체가 실패해도 쿠키와 스토어는 정리한 뒤 에러를 던진다", async () => {
+        it("요청 자체가 실패해도 쿠키와 스토어는 정리한 뒤 에러를 던지는가?", async () => {
             stubFetchRoutes({});
             usePreferenceStore.getState().setNotifications(true);
 
@@ -811,7 +811,7 @@ describe("dashboardApi", () => {
             expect(usePreferenceStore.getState().notifications).toBe(false);
         });
 
-        it("로그아웃 후에는 캐시된 Access Token 이 사라져 다음 요청에서 재발급한다", async () => {
+        it("로그아웃 후에는 캐시된 Access Token 이 사라져 다음 요청에서 재발급하는가?", async () => {
             const fetchMock = stubFetchRoutes({
                 [`POST ${ENDPOINTS.logout}`]: () => emptyResponse(200),
                 [REFRESH_KEY]: () => emptyResponse(401),

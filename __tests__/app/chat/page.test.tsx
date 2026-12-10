@@ -11,14 +11,14 @@ vi.mock("@/components/dashboard/ChatRoomClient", async () => {
 });
 
 describe("app/chat/page.tsx", () => {
-    it("새 채팅 대기 화면으로 ChatRoomClient 를 chatId 없이 렌더링한다", () => {
+    it("새 채팅 대기 화면으로 ChatRoomClient 를 chatId 없이 렌더링하는가?", () => {
         const element = NewChatPage();
 
         expect(element.type).toBe(ChatRoomClient);
         expect(element.props).toEqual({});
     });
 
-    it("새 채팅 화면 문구를 표시한다", () => {
+    it("새 채팅 화면 문구를 표시하는가?", () => {
         render(NewChatPage());
 
         expect(screen.getByText("새 채팅 화면")).toBeTruthy();

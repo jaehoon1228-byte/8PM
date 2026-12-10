@@ -42,7 +42,7 @@ describe("api (ky 인스턴스 + Access Token 캐시)", () => {
     });
 
     describe("Authorization 헤더 첨부", () => {
-        it("재발급받은 토큰을 Bearer 형식으로 Authorization 헤더에 첨부한다", async () => {
+        it("재발급받은 토큰을 Bearer 형식으로 Authorization 헤더에 첨부하는가?", async () => {
             const fetchMock = stubFetchRoutes({
                 [REFRESH_KEY]: () =>
                     emptyResponse(200, { headers: { Authorization: "abc" } }),
@@ -56,7 +56,7 @@ describe("api (ky 인스턴스 + Access Token 캐시)", () => {
             );
         });
 
-        it("이미 Bearer 접두사가 있는 토큰은 중복으로 붙이지 않는다", async () => {
+        it("이미 Bearer 접두사가 있는 토큰은 중복으로 붙이지 않는가?", async () => {
             const fetchMock = stubFetchRoutes({
                 [REFRESH_KEY]: () =>
                     emptyResponse(200, {
@@ -72,7 +72,7 @@ describe("api (ky 인스턴스 + Access Token 캐시)", () => {
             );
         });
 
-        it("재발급 응답에 토큰이 없으면 Authorization 헤더 없이 요청한다", async () => {
+        it("재발급 응답에 토큰이 없으면 Authorization 헤더 없이 요청하는가?", async () => {
             const fetchMock = stubFetchRoutes({
                 [REFRESH_KEY]: () => emptyResponse(401),
                 [ME_KEY]: () => jsonResponse({ ok: true }),
@@ -85,7 +85,7 @@ describe("api (ky 인스턴스 + Access Token 캐시)", () => {
             ).toBeNull();
         });
 
-        it("setCachedAccessToken 으로 저장한 토큰은 재발급 없이 바로 사용한다", async () => {
+        it("setCachedAccessToken 으로 저장한 토큰은 재발급 없이 바로 사용하는가?", async () => {
             setCachedAccessToken("cached");
             const fetchMock = stubFetchRoutes({
                 [ME_KEY]: () => jsonResponse({ ok: true }),
@@ -99,7 +99,7 @@ describe("api (ky 인스턴스 + Access Token 캐시)", () => {
             );
         });
 
-        it("setCachedAccessToken(null) 이면 캐시를 비워 다음 요청에서 다시 재발급한다", async () => {
+        it("setCachedAccessToken(null) 이면 캐시를 비워 다음 요청에서 다시 재발급하는가?", async () => {
             setCachedAccessToken("cached");
             setCachedAccessToken(null);
             const fetchMock = stubFetchRoutes({
@@ -115,7 +115,7 @@ describe("api (ky 인스턴스 + Access Token 캐시)", () => {
     });
 
     describe("토큰 캐시 (TTL)", () => {
-        it("유효한 캐시 토큰이 있으면 여러 요청에서 재발급을 다시 하지 않는다", async () => {
+        it("유효한 캐시 토큰이 있으면 여러 요청에서 재발급을 다시 하지 않는가?", async () => {
             const fetchMock = stubFetchRoutes({
                 [REFRESH_KEY]: () =>
                     emptyResponse(200, { headers: { Authorization: "abc" } }),
@@ -128,7 +128,7 @@ describe("api (ky 인스턴스 + Access Token 캐시)", () => {
             expect(refreshCount(fetchMock)).toBe(1);
         });
 
-        it("5분 TTL 이 지나면 캐시를 무시하고 다시 재발급한다", async () => {
+        it("5분 TTL 이 지나면 캐시를 무시하고 다시 재발급하는가?", async () => {
             const start = Temporal.Instant.fromEpochMilliseconds(1_000_000);
             const instantSpy = vi
                 .spyOn(Temporal.Now, "instant")
@@ -160,7 +160,7 @@ describe("api (ky 인스턴스 + Access Token 캐시)", () => {
     });
 
     describe("재발급 요청 병합", () => {
-        it("동시에 여러 요청이 들어와도 재발급 요청은 한 번만 보낸다", async () => {
+        it("동시에 여러 요청이 들어와도 재발급 요청은 한 번만 보내는가?", async () => {
             let release!: () => void;
             const gate = new Promise<void>((resolve) => {
                 release = resolve;
@@ -187,7 +187,7 @@ describe("api (ky 인스턴스 + Access Token 캐시)", () => {
             expect(refreshCount(fetchMock)).toBe(1);
         });
 
-        it("재발급 도중 clearCachedAccessToken 이 호출되면 이전 세션의 토큰은 캐시에 저장하지 않는다", async () => {
+        it("재발급 도중 clearCachedAccessToken 이 호출되면 이전 세션의 토큰은 캐시에 저장하지 않는가?", async () => {
             let release!: () => void;
             const gate = new Promise<void>((resolve) => {
                 release = resolve;
@@ -220,7 +220,7 @@ describe("api (ky 인스턴스 + Access Token 캐시)", () => {
     });
 
     describe("401 응답 처리", () => {
-        it("401 을 받으면 토큰을 강제 재발급한 뒤 1회 재시도하여 성공한다", async () => {
+        it("401 을 받으면 토큰을 강제 재발급한 뒤 1회 재시도하여 성공하는가?", async () => {
             let refreshCalls = 0;
             let meCalls = 0;
             const fetchMock = stubFetchRoutes({
@@ -248,7 +248,7 @@ describe("api (ky 인스턴스 + Access Token 캐시)", () => {
             );
         });
 
-        it("재시도 후에도 401 이면 HTTPError 를 던지고 재시도는 한 번만 한다", async () => {
+        it("재시도 후에도 401 이면 HTTPError 를 던지고 재시도는 한 번만 하는가?", async () => {
             const fetchMock = stubFetchRoutes({
                 [REFRESH_KEY]: () =>
                     emptyResponse(200, { headers: { Authorization: "abc" } }),
@@ -268,7 +268,7 @@ describe("api (ky 인스턴스 + Access Token 캐시)", () => {
             expect(meCalls).toHaveLength(2);
         });
 
-        it("동시에 여러 요청이 401 을 받아도 강제 재발급은 한 번만 보낸다", async () => {
+        it("동시에 여러 요청이 401 을 받아도 강제 재발급은 한 번만 보내는가?", async () => {
             let meCalls = 0;
             let release!: () => void;
             const gate = new Promise<void>((resolve) => {

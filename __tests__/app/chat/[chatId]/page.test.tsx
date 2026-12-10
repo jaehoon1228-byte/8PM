@@ -44,7 +44,7 @@ describe("app/chat/[chatId]/page.tsx", () => {
         vi.mocked(getChatRoomHistories).mockReset();
     });
 
-    it("경로의 chatId 로 대화 내역을 조회한다", async () => {
+    it("경로의 chatId 로 대화 내역을 조회하는가?", async () => {
         vi.mocked(getChatRoomHistories).mockResolvedValue({
             status: "ok",
             messages: [],
@@ -55,7 +55,7 @@ describe("app/chat/[chatId]/page.tsx", () => {
         expect(getChatRoomHistories).toHaveBeenCalledWith(CHAT_ID);
     });
 
-    it("조회 결과가 ok 이면 chatId 와 대화 내역을 넘긴 채팅방 클라이언트를 반환한다", async () => {
+    it("조회 결과가 ok 이면 chatId 와 대화 내역을 넘긴 채팅방 클라이언트를 반환하는가?", async () => {
         vi.mocked(getChatRoomHistories).mockResolvedValue({
             status: "ok",
             messages: messages as never,
@@ -70,7 +70,7 @@ describe("app/chat/[chatId]/page.tsx", () => {
         });
     });
 
-    it("chatId 를 key 로 사용해 채팅방 전환 시 클라이언트를 다시 마운트한다", async () => {
+    it("chatId 를 key 로 사용해 채팅방 전환 시 클라이언트를 다시 마운트하는가?", async () => {
         vi.mocked(getChatRoomHistories).mockResolvedValue({
             status: "ok",
             messages: [],
@@ -81,7 +81,7 @@ describe("app/chat/[chatId]/page.tsx", () => {
         expect(element.key).toBe(CHAT_ID);
     });
 
-    it("대화방이 존재하지 않거나 권한이 없으면 404 를 반환한다", async () => {
+    it("대화방이 존재하지 않거나 권한이 없으면 404 를 반환하는가?", async () => {
         vi.mocked(getChatRoomHistories).mockResolvedValue({
             status: "not-found",
         });
@@ -89,7 +89,7 @@ describe("app/chat/[chatId]/page.tsx", () => {
         await expect(renderPage(CHAT_ID)).rejects.toBeInstanceOf(NotFoundError);
     });
 
-    it("세션이 만료된 경우에도 404 로 처리한다 (레이아웃이 로그인으로 보냄)", async () => {
+    it("세션이 만료된 경우에도 404 로 처리하는가?", async () => {
         vi.mocked(getChatRoomHistories).mockResolvedValue({
             status: "expired",
         });

@@ -36,7 +36,7 @@ describe("app/page.tsx (루트 진입 리다이렉트)", () => {
         vi.mocked(getDashboardInitialData).mockReset();
     });
 
-    it("세션이 만료되었으면 로그인 페이지로 리다이렉트한다", async () => {
+    it("세션이 만료되었으면 로그인 페이지로 리다이렉트하는가?", async () => {
         vi.mocked(getDashboardInitialData).mockResolvedValue({
             status: "expired",
         });
@@ -44,7 +44,7 @@ describe("app/page.tsx (루트 진입 리다이렉트)", () => {
         await expect(HomePage()).rejects.toMatchObject({ url: "/login" });
     });
 
-    it("로그인 상태지만 사용자 정보가 없으면 로그인 페이지로 리다이렉트한다", async () => {
+    it("로그인 상태지만 사용자 정보가 없으면 로그인 페이지로 리다이렉트하는가?", async () => {
         vi.mocked(getDashboardInitialData).mockResolvedValue({
             status: "ok",
             data: { userInfo: null, chatSessions: null, files: null },
@@ -56,7 +56,7 @@ describe("app/page.tsx (루트 진입 리다이렉트)", () => {
         expect((error as RedirectError).url).toBe("/login");
     });
 
-    it("인증된 사용자는 역할별 홈 경로(/chat)로 리다이렉트한다", async () => {
+    it("인증된 사용자는 역할별 홈 경로(/chat)로 리다이렉트하는가?", async () => {
         vi.mocked(getDashboardInitialData).mockResolvedValue(
             okResult("ROLE_USER"),
         );
@@ -67,7 +67,7 @@ describe("app/page.tsx (루트 진입 리다이렉트)", () => {
         expect((error as RedirectError).url).toBe("/chat");
     });
 
-    it("관리자 권한 사용자도 /chat 으로 리다이렉트한다", async () => {
+    it("관리자 권한 사용자도 /chat 으로 리다이렉트하는가?", async () => {
         vi.mocked(getDashboardInitialData).mockResolvedValue(
             okResult("ROLE_MASTER"),
         );

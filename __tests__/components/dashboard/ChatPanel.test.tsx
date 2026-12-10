@@ -69,7 +69,7 @@ const INPUT_PLACEHOLDER = "무엇이든 물어보세요...";
 
 describe("ChatPanel", () => {
     describe("빈 대화 상태", () => {
-        it("회사명과 빠른 질문 버튼 3개를 보여준다", () => {
+        it("회사명과 빠른 질문 버튼 3개를 보여주는가?", () => {
             render(<ChatPanel {...createProps()} />);
 
             expect(
@@ -92,7 +92,7 @@ describe("ChatPanel", () => {
             ).toBeDefined();
         });
 
-        it("회사명이 없으면 기본 제목을 보여준다", () => {
+        it("회사명이 없으면 기본 제목을 보여주는가?", () => {
             render(<ChatPanel {...createProps({ companyName: undefined })} />);
 
             expect(
@@ -100,7 +100,7 @@ describe("ChatPanel", () => {
             ).toBeDefined();
         });
 
-        it("빠른 질문 버튼을 누르면 해당 질문으로 onSend 를 호출한다", () => {
+        it("빠른 질문 버튼을 누르면 해당 질문으로 onSend 를 호출하는가?", () => {
             const props = createProps();
             render(<ChatPanel {...props} />);
 
@@ -115,7 +115,7 @@ describe("ChatPanel", () => {
             );
         });
 
-        it("전송 중에는 빠른 질문 버튼이 비활성화된다", () => {
+        it("전송 중에는 빠른 질문 버튼이 비활성화되는가?", () => {
             render(<ChatPanel {...createProps({ isSending: true })} />);
 
             const button = screen.getByRole("button", {
@@ -126,7 +126,7 @@ describe("ChatPanel", () => {
     });
 
     describe("메시지 목록", () => {
-        it("사용자와 AI 메시지를 모두 보여준다", () => {
+        it("사용자와 AI 메시지를 모두 보여주는가?", () => {
             const chat = createChat([
                 {
                     id: "m1",
@@ -150,7 +150,7 @@ describe("ChatPanel", () => {
             ).toBeNull();
         });
 
-        it("메시지를 불러오는 중이고 목록이 비어 있으면 로딩 문구를 보여준다", () => {
+        it("메시지를 불러오는 중이고 목록이 비어 있으면 로딩 문구를 보여주는가?", () => {
             render(
                 <ChatPanel
                     {...createProps({
@@ -165,7 +165,7 @@ describe("ChatPanel", () => {
             ).toBeDefined();
         });
 
-        it("메시지가 있으면 로딩 문구를 보여주지 않는다", () => {
+        it("메시지가 있으면 로딩 문구를 보여주지 않는가?", () => {
             const chat = createChat([
                 {
                     id: "m1",
@@ -188,7 +188,7 @@ describe("ChatPanel", () => {
     });
 
     describe("GraphData 차트", () => {
-        it("type 이 bar 인 GraphData 태그는 막대 차트로 그리고 태그를 제거한다", () => {
+        it("type 이 bar 인 GraphData 태그는 막대 차트로 그리고 태그를 제거하는가?", () => {
             const text =
                 '요약입니다.<GraphData type="bar">{"x":["A","B"],"y":[10,20]}</GraphData>';
             const chat = createChat([
@@ -207,7 +207,7 @@ describe("ChatPanel", () => {
             expect(screen.getByText("요약입니다.")).toBeDefined();
         });
 
-        it("type 이 line 인 GraphData 태그는 꺾은선 차트로 그린다", () => {
+        it("type 이 line 인 GraphData 태그는 꺾은선 차트로 그리는가?", () => {
             const text =
                 '추이입니다.<GraphData type="line">{"x":["1월","2월"],"y":[5,7]}</GraphData>';
             const chat = createChat([
@@ -219,7 +219,7 @@ describe("ChatPanel", () => {
             expect(screen.queryByTestId("bar-chart")).toBeNull();
         });
 
-        it("type 속성이 없으면 막대 차트로 그린다", () => {
+        it("type 속성이 없으면 막대 차트로 그리는가?", () => {
             const text = '<GraphData>{"x":["A"],"y":[1]}</GraphData>';
             const chat = createChat([
                 { id: "m1", text, sender: "bot", timestamp: ISO_TIME },
@@ -229,7 +229,7 @@ describe("ChatPanel", () => {
             expect(screen.getByTestId("bar-chart")).toBeDefined();
         });
 
-        it("사용자 메시지에 포함된 GraphData 태그는 차트로 변환하지 않는다", () => {
+        it("사용자 메시지에 포함된 GraphData 태그는 차트로 변환하지 않는가?", () => {
             const text =
                 '<GraphData type="bar">{"x":["A"],"y":[1]}</GraphData>';
             const chat = createChat([
@@ -241,7 +241,7 @@ describe("ChatPanel", () => {
             expect(screen.getByText(text)).toBeDefined();
         });
 
-        it("메시지에 chartData 가 있으면 텍스트에 태그가 없어도 차트를 그린다", () => {
+        it("메시지에 chartData 가 있으면 텍스트에 태그가 없어도 차트를 그리는가?", () => {
             const chat = createChat([
                 {
                     id: "m1",
@@ -261,7 +261,7 @@ describe("ChatPanel", () => {
     });
 
     describe("응답 대기 표시", () => {
-        it("응답을 기다리는 중이면 타이핑 표시를 보여준다", () => {
+        it("응답을 기다리는 중이면 타이핑 표시를 보여주는가?", () => {
             render(
                 <ChatPanel
                     {...createProps({
@@ -274,7 +274,7 @@ describe("ChatPanel", () => {
             expect(screen.getByText("답변을 생성하는 중...")).toBeDefined();
         });
 
-        it("응답을 기다리는 중이 아니면 타이핑 표시를 보여주지 않는다", () => {
+        it("응답을 기다리는 중이 아니면 타이핑 표시를 보여주지 않는가?", () => {
             render(
                 <ChatPanel {...createProps({ currentChat: createChat([]) })} />,
             );
@@ -284,7 +284,7 @@ describe("ChatPanel", () => {
     });
 
     describe("입력과 전송", () => {
-        it("입력이 비어 있거나 공백뿐이면 전송 버튼이 비활성화된다", () => {
+        it("입력이 비어 있거나 공백뿐이면 전송 버튼이 비활성화되는가?", () => {
             render(<ChatPanel {...createProps()} />);
             const textarea = screen.getByPlaceholderText(INPUT_PLACEHOLDER);
             const submit = screen.getByTitle("질문 전송") as HTMLButtonElement;
@@ -298,7 +298,7 @@ describe("ChatPanel", () => {
             expect(submit.disabled).toBe(false);
         });
 
-        it("Enter 를 누르면 앞뒤 공백을 제거한 텍스트로 onSend 를 호출하고 입력을 비운다", () => {
+        it("Enter 를 누르면 앞뒤 공백을 제거한 텍스트로 onSend 를 호출하고 입력을 비우는가?", () => {
             const props = createProps();
             render(<ChatPanel {...props} />);
             const textarea = screen.getByPlaceholderText(
@@ -312,7 +312,7 @@ describe("ChatPanel", () => {
             expect(textarea.value).toBe("");
         });
 
-        it("Shift+Enter 는 줄바꿈으로 두고 전송하지 않는다", () => {
+        it("Shift+Enter 는 줄바꿈으로 두고 전송하지 않는가?", () => {
             const props = createProps();
             render(<ChatPanel {...props} />);
             const textarea = screen.getByPlaceholderText(INPUT_PLACEHOLDER);
@@ -323,7 +323,7 @@ describe("ChatPanel", () => {
             expect(props.onSend).not.toHaveBeenCalled();
         });
 
-        it("한글 조합 중(isComposing)의 Enter 는 전송하지 않는다", () => {
+        it("한글 조합 중(isComposing)의 Enter 는 전송하지 않는가?", () => {
             const props = createProps();
             render(<ChatPanel {...props} />);
             const textarea = screen.getByPlaceholderText(INPUT_PLACEHOLDER);
@@ -334,7 +334,7 @@ describe("ChatPanel", () => {
             expect(props.onSend).not.toHaveBeenCalled();
         });
 
-        it("전송 중에는 Enter 를 눌러도 onSend 를 호출하지 않는다", () => {
+        it("전송 중에는 Enter 를 눌러도 onSend 를 호출하지 않는가?", () => {
             const props = createProps({ isSending: true });
             render(<ChatPanel {...props} />);
             const textarea = screen.getByPlaceholderText(INPUT_PLACEHOLDER);
@@ -345,7 +345,7 @@ describe("ChatPanel", () => {
             expect(props.onSend).not.toHaveBeenCalled();
         });
 
-        it("전송 버튼을 누르면 onSend 를 호출한다", () => {
+        it("전송 버튼을 누르면 onSend 를 호출하는가?", () => {
             const props = createProps();
             render(<ChatPanel {...props} />);
 
@@ -357,7 +357,7 @@ describe("ChatPanel", () => {
             expect(props.onSend).toHaveBeenCalledWith("버튼 전송");
         });
 
-        it("첨부 버튼을 누르면 onOpenFilePicker 를 호출한다", () => {
+        it("첨부 버튼을 누르면 onOpenFilePicker 를 호출하는가?", () => {
             const props = createProps();
             render(<ChatPanel {...props} />);
 
@@ -370,7 +370,7 @@ describe("ChatPanel", () => {
             expect(props.onOpenFilePicker).toHaveBeenCalledTimes(1);
         });
 
-        it("resetKey 가 바뀌면 입력창을 비운다", () => {
+        it("resetKey 가 바뀌면 입력창을 비우는가?", () => {
             const props = createProps({ resetKey: 1 });
             const { rerender } = render(<ChatPanel {...props} />);
             const textarea = screen.getByPlaceholderText(
@@ -385,7 +385,7 @@ describe("ChatPanel", () => {
     });
 
     describe("자동 스크롤", () => {
-        it("메시지 개수가 늘어나면 마지막 위치로 스크롤한다", () => {
+        it("메시지 개수가 늘어나면 마지막 위치로 스크롤하는가?", () => {
             const scrollSpy = vi
                 .spyOn(Element.prototype, "scrollIntoView")
                 .mockImplementation(() => {});
@@ -430,7 +430,7 @@ describe("ChatPanel", () => {
     });
 
     describe("메시지 시각 표시", () => {
-        it("유효한 ISO 시각은 로케일에 맞춘 표시 형식으로 보여준다", () => {
+        it("유효한 ISO 시각은 로케일에 맞춘 표시 형식으로 보여주는가?", () => {
             const chat = createChat([
                 {
                     id: "m1",
@@ -444,7 +444,7 @@ describe("ChatPanel", () => {
             expect(screen.getByText(formatTime(ISO_TIME))).toBeDefined();
         });
 
-        it("형식이 잘못된 이전 값은 원본 문자열을 그대로 보여준다", () => {
+        it("형식이 잘못된 이전 값은 원본 문자열을 그대로 보여주는가?", () => {
             const chat = createChat([
                 {
                     id: "m1",
@@ -458,7 +458,7 @@ describe("ChatPanel", () => {
             expect(screen.getByText("오전 9시 30분")).toBeDefined();
         });
 
-        it("서버 렌더링 결과에는 시각을 포함하지 않는다", () => {
+        it("서버 렌더링 결과에는 시각을 포함하지 않는가?", () => {
             const chat = createChat([
                 {
                     id: "m1",

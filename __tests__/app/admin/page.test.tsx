@@ -41,7 +41,7 @@ describe("app/admin/page.tsx", () => {
         vi.mocked(getAdminInitialData).mockReset();
     });
 
-    it("세션이 만료되면 /login 으로 리다이렉트한다", async () => {
+    it("세션이 만료되면 /login 으로 리다이렉트하는가?", async () => {
         vi.mocked(getAdminInitialData).mockResolvedValue({
             status: "expired",
             data: {},
@@ -51,7 +51,7 @@ describe("app/admin/page.tsx", () => {
         await expect(AdminPage()).rejects.toBeInstanceOf(RedirectError);
     });
 
-    it("일반 사원(ROLE_USER)이면 404 처리한다", async () => {
+    it("일반 사원(ROLE_USER)이면 404 처리하는가?", async () => {
         vi.mocked(getAdminInitialData).mockResolvedValue(
             initialData("ROLE_USER") as never,
         );
@@ -59,7 +59,7 @@ describe("app/admin/page.tsx", () => {
         await expect(AdminPage()).rejects.toBeInstanceOf(NotFoundError);
     });
 
-    it("중간관리자 이상이면 관리자 대시보드를 초기 데이터와 함께 반환한다", async () => {
+    it("중간관리자 이상이면 관리자 대시보드를 초기 데이터와 함께 반환하는가?", async () => {
         const data = initialData("ROLE_MANAGER");
         vi.mocked(getAdminInitialData).mockResolvedValue(data as never);
 

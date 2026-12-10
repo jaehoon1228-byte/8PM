@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 import BadRequest from "@/components/BadRequest";
 
 describe("BadRequest", () => {
-    it("메시지를 지정하지 않으면 기본 안내 문구를 표시한다", () => {
+    it("메시지를 지정하지 않으면 기본 안내 문구를 표시하는가?", () => {
         render(<BadRequest />);
 
         expect(
@@ -11,7 +11,7 @@ describe("BadRequest", () => {
         ).toBeTruthy();
     });
 
-    it("메시지를 지정하면 해당 문구를 표시한다", () => {
+    it("메시지를 지정하면 해당 문구를 표시하는가?", () => {
         render(<BadRequest message="비밀번호가 올바르지 않습니다." />);
 
         expect(screen.getByText("비밀번호가 올바르지 않습니다.")).toBeTruthy();
@@ -20,7 +20,7 @@ describe("BadRequest", () => {
         ).toBeNull();
     });
 
-    it("빈 문자열 메시지도 그대로 표시한다 (nullish 병합 기준)", () => {
+    it("빈 문자열 메시지도 그대로 표시하는가?", () => {
         const { container } = render(<BadRequest message="" />);
 
         expect(container.querySelector("span")?.textContent).toBe("");

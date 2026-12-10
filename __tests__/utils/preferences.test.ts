@@ -67,14 +67,14 @@ describe("preferences (브라우저 환경)", () => {
     });
 
     describe("getPreferences", () => {
-        it("기본값은 라이트 모드이고 알림은 꺼져 있다", () => {
+        it("기본값은 라이트 모드이고 알림은 꺼져 있는가?", () => {
             expect(getPreferences()).toEqual({
                 darkMode: ThemeMode.Light,
                 notifications: false,
             });
         });
 
-        it("저장소의 현재 설정을 반환한다", () => {
+        it("저장소의 현재 설정을 반환하는가?", () => {
             usePreferenceStore.getState().setTheme(ThemeMode.Dark);
             usePreferenceStore.getState().setNotifications(true);
 
@@ -86,14 +86,14 @@ describe("preferences (브라우저 환경)", () => {
     });
 
     describe("applyThemeClass", () => {
-        it("다크 모드이면 html 에 dark 클래스를 추가한다", () => {
+        it("다크 모드이면 html 에 dark 클래스를 추가하는가?", () => {
             applyThemeClass(ThemeMode.Dark);
             expect(document.documentElement.classList.contains("dark")).toBe(
                 true,
             );
         });
 
-        it("라이트 모드이면 dark 클래스를 제거한다", () => {
+        it("라이트 모드이면 dark 클래스를 제거하는가?", () => {
             document.documentElement.classList.add("dark");
             applyThemeClass(ThemeMode.Light);
             expect(document.documentElement.classList.contains("dark")).toBe(
@@ -103,7 +103,7 @@ describe("preferences (브라우저 환경)", () => {
     });
 
     describe("setDarkModePreference", () => {
-        it("테마를 저장하고 html 클래스를 갱신한 뒤 변경 이벤트를 발생시킨다", () => {
+        it("테마를 저장하고 html 클래스를 갱신한 뒤 변경 이벤트를 발생시키는가?", () => {
             const dispatchSpy = vi.spyOn(window, "dispatchEvent");
 
             setDarkModePreference(ThemeMode.Dark);
@@ -119,7 +119,7 @@ describe("preferences (브라우저 환경)", () => {
     });
 
     describe("setNotificationsPreference", () => {
-        it("알림을 켤 때 권한이 default 이면 권한을 요청하고 설정을 저장한다", async () => {
+        it("알림을 켤 때 권한이 default 이면 권한을 요청하고 설정을 저장하는가?", async () => {
             const { requestPermission } = stubNotification("default");
 
             const result = await setNotificationsPreference(true);
@@ -129,7 +129,7 @@ describe("preferences (브라우저 환경)", () => {
             expect(usePreferenceStore.getState().notifications).toBe(true);
         });
 
-        it("권한이 이미 정해져 있으면 다시 요청하지 않는다", async () => {
+        it("권한이 이미 정해져 있으면 다시 요청하지 않는가?", async () => {
             const { requestPermission } = stubNotification("granted");
 
             await setNotificationsPreference(true);
@@ -137,7 +137,7 @@ describe("preferences (브라우저 환경)", () => {
             expect(requestPermission).not.toHaveBeenCalled();
         });
 
-        it("알림을 끌 때는 권한을 요청하지 않는다", async () => {
+        it("알림을 끌 때는 권한을 요청하지 않는가?", async () => {
             const { requestPermission } = stubNotification("default");
 
             const result = await setNotificationsPreference(false);
@@ -147,7 +147,7 @@ describe("preferences (브라우저 환경)", () => {
             expect(usePreferenceStore.getState().notifications).toBe(false);
         });
 
-        it("권한 요청이 실패해도 설정은 저장되고 이벤트가 발생한다", async () => {
+        it("권한 요청이 실패해도 설정은 저장되고 이벤트가 발생하는가?", async () => {
             stubNotification("default", new Error("denied"));
             const dispatchSpy = vi.spyOn(window, "dispatchEvent");
 
@@ -162,7 +162,7 @@ describe("preferences (브라우저 환경)", () => {
     });
 
     describe("notifyChatResponseReady", () => {
-        it("알림이 꺼져 있으면 OS 알림도 인앱 이벤트도 발생시키지 않는다", () => {
+        it("알림이 꺼져 있으면 OS 알림도 인앱 이벤트도 발생시키지 않는가?", () => {
             const { ctor } = stubNotification("granted");
             const dispatchSpy = vi.spyOn(window, "dispatchEvent");
             setDocumentState("hidden", false);
@@ -173,7 +173,7 @@ describe("preferences (브라우저 환경)", () => {
             expect(dispatchSpy).not.toHaveBeenCalled();
         });
 
-        it("창이 숨겨졌고 권한이 허용되면 OS 알림을 보내고 인앱 이벤트를 발생시킨다", () => {
+        it("창이 숨겨졌고 권한이 허용되면 OS 알림을 보내고 인앱 이벤트를 발생시키는가?", () => {
             const { ctor } = stubNotification("granted");
             usePreferenceStore.getState().setNotifications(true);
             setDocumentState("hidden", false);
@@ -199,7 +199,7 @@ describe("preferences (브라우저 환경)", () => {
             window.removeEventListener("mes-chat-reply-notification", listener);
         });
 
-        it("창이 보이고 포커스가 있으면 OS 알림 없이 인앱 이벤트만 발생시킨다", () => {
+        it("창이 보이고 포커스가 있으면 OS 알림 없이 인앱 이벤트만 발생시키는가?", () => {
             const { ctor } = stubNotification("granted");
             usePreferenceStore.getState().setNotifications(true);
             setDocumentState("visible", true);
@@ -216,7 +216,7 @@ describe("preferences (브라우저 환경)", () => {
             window.removeEventListener("mes-chat-reply-notification", listener);
         });
 
-        it("권한이 허용되지 않았으면 백그라운드여도 OS 알림은 보내지 않는다", () => {
+        it("권한이 허용되지 않았으면 백그라운드여도 OS 알림은 보내지 않는가?", () => {
             const { ctor } = stubNotification("default");
             usePreferenceStore.getState().setNotifications(true);
             setDocumentState("hidden", false);
@@ -226,7 +226,7 @@ describe("preferences (브라우저 환경)", () => {
             expect(ctor).not.toHaveBeenCalled();
         });
 
-        it("답변 미리보기는 공백을 정리하고 90자를 넘으면 잘라서 말줄임표를 붙인다", () => {
+        it("답변 미리보기는 공백을 정리하고 90자를 넘으면 잘라서 말줄임표를 붙이는가?", () => {
             const { ctor } = stubNotification("granted");
             usePreferenceStore.getState().setNotifications(true);
             setDocumentState("hidden", false);
@@ -240,7 +240,7 @@ describe("preferences (브라우저 환경)", () => {
             );
         });
 
-        it("OS 알림 생성이 실패해도 인앱 이벤트는 발생한다", () => {
+        it("OS 알림 생성이 실패해도 인앱 이벤트는 발생하는가?", () => {
             class ThrowingNotification {
                 static permission = "granted";
                 constructor() {
@@ -260,25 +260,25 @@ describe("preferences (브라우저 환경)", () => {
     });
 
     describe("formatRoleLabel", () => {
-        it("권한 코드를 한국어 명칭으로 바꾼다", () => {
+        it("권한 코드를 한국어 명칭으로 바꾸는가?", () => {
             expect(formatRoleLabel("ROLE_MASTER")).toBe("최고 관리자");
             expect(formatRoleLabel("ROLE_MANAGER")).toBe("관리자");
             expect(formatRoleLabel("ROLE_MANEGER")).toBe("관리자");
             expect(formatRoleLabel("ROLE_USER")).toBe("사용자");
         });
 
-        it("권한이 없으면 사용자, 알 수 없는 코드는 원문을 반환한다", () => {
+        it("권한이 없으면 사용자, 알 수 없는 코드는 원문을 반환하는가?", () => {
             expect(formatRoleLabel(undefined)).toBe("사용자");
             expect(formatRoleLabel("ROLE_GUEST")).toBe("ROLE_GUEST");
         });
     });
 
     describe("formatCreatedDate", () => {
-        it("날짜가 없으면 - 을 반환한다", () => {
+        it("날짜가 없으면 - 을 반환하는가?", () => {
             expect(formatCreatedDate(undefined)).toBe("-");
         });
 
-        it("날짜를 ko-KR 년/월/일 형식으로 변환한다", () => {
+        it("날짜를 ko-KR 년/월/일 형식으로 변환하는가?", () => {
             const date = Temporal.ZonedDateTime.from(
                 "2026-06-09T09:00:00+09:00[Asia/Seoul]",
             );
@@ -295,11 +295,11 @@ describe("preferences (브라우저 환경)", () => {
     });
 
     describe("마지막 로그인 시각", () => {
-        it("저장된 값이 없으면 - 을 반환한다", () => {
+        it("저장된 값이 없으면 - 을 반환하는가?", () => {
             expect(getLastLoginTimestamp()).toBe("-");
         });
 
-        it("로그인 시각을 기록하면 ko-KR 날짜/시각 문자열로 조회된다", () => {
+        it("로그인 시각을 기록하면 ko-KR 날짜/시각 문자열로 조회되는가?", () => {
             recordLoginTimestamp();
 
             const stored = usePreferenceStore.getState().lastLoginAt;

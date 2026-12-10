@@ -9,7 +9,7 @@ const FILES: UploadedFile[] = [
 ];
 
 describe("FileListPanel", () => {
-    it("업로드된 파일이 없으면 빈 상태 문구와 0개를 보여준다", () => {
+    it("업로드된 파일이 없으면 빈 상태 문구와 0개를 보여주는가?", () => {
         render(
             <FileListPanel
                 uploadedFiles={[]}
@@ -22,7 +22,7 @@ describe("FileListPanel", () => {
         expect(screen.getByText("0개")).toBeDefined();
     });
 
-    it("파일명, 크기, 개수를 보여준다", () => {
+    it("파일명, 크기, 개수를 보여주는가?", () => {
         render(
             <FileListPanel
                 uploadedFiles={FILES}
@@ -38,7 +38,7 @@ describe("FileListPanel", () => {
         expect(screen.getByText("2개")).toBeDefined();
     });
 
-    it("업로드 중이면 개수 대신 업로드 중 문구를 보여준다", () => {
+    it("업로드 중이면 개수 대신 업로드 중 문구를 보여주는가?", () => {
         render(
             <FileListPanel
                 uploadedFiles={FILES}
@@ -51,7 +51,7 @@ describe("FileListPanel", () => {
         expect(screen.queryByText("2개")).toBeNull();
     });
 
-    it("삭제 버튼을 누르면 해당 파일 ID 로 onRemoveFile 을 호출한다", () => {
+    it("삭제 버튼을 누르면 해당 파일 ID 로 onRemoveFile 을 호출하는가?", () => {
         const onRemoveFile = vi.fn();
         render(
             <FileListPanel

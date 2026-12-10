@@ -12,7 +12,7 @@ describe("POST /api/v1/jwt/refresh", () => {
         resetMockDb();
     });
 
-    it("인증 사용자의 새 Access Token 을 Authorization 헤더로 반환한다", async () => {
+    it("인증 사용자의 새 Access Token 을 Authorization 헤더로 반환하는가?", async () => {
         const res = await POST(
             createRequest("/api/v1/jwt/refresh", {
                 method: "POST",
@@ -26,7 +26,7 @@ describe("POST /api/v1/jwt/refresh", () => {
         expect(token).toMatch(/^Bearer mock-access-10_20260101-\d+$/);
     });
 
-    it("재발급된 토큰은 요청자 식별 형식(mock-access-{companyId}_{employeeId}-)을 따른다", async () => {
+    it("재발급된 토큰은 요청자 식별 형식(mock-access-{companyId}_{employeeId}-)을 따르는가?", async () => {
         const res = await POST(
             createRequest("/api/v1/jwt/refresh", {
                 method: "POST",
@@ -39,7 +39,7 @@ describe("POST /api/v1/jwt/refresh", () => {
         );
     });
 
-    it("쿠키의 refreshToken 으로도 사용자를 식별한다", async () => {
+    it("쿠키의 refreshToken 으로도 사용자를 식별하는가?", async () => {
         const res = await POST(
             createRequest("/api/v1/jwt/refresh", {
                 method: "POST",
@@ -52,7 +52,7 @@ describe("POST /api/v1/jwt/refresh", () => {
         );
     });
 
-    it("인증 정보가 없으면 기본 관리자 식별자로 토큰을 발급한다", async () => {
+    it("인증 정보가 없으면 기본 관리자 식별자로 토큰을 발급하는가?", async () => {
         const res = await POST(
             createRequest("/api/v1/jwt/refresh", { method: "POST" }),
         );

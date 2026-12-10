@@ -90,12 +90,12 @@ describe("serverApi (SSR 데이터 조회)", () => {
     });
 
     describe("isValidUuid", () => {
-        it("표준 UUID 형식이면 true 를 반환한다", () => {
+        it("표준 UUID 형식이면 true 를 반환하는가?", () => {
             expect(isValidUuid(VALID_UUID)).toBe(true);
             expect(isValidUuid(VALID_UUID.toUpperCase())).toBe(true);
         });
 
-        it("UUID 형식이 아니면 false 를 반환한다", () => {
+        it("UUID 형식이 아니면 false 를 반환하는가?", () => {
             expect(isValidUuid("abc")).toBe(false);
             expect(isValidUuid("123e4567-e89b-12d3-a456-42661417400")).toBe(
                 false,
@@ -105,7 +105,7 @@ describe("serverApi (SSR 데이터 조회)", () => {
     });
 
     describe("getDashboardInitialData", () => {
-        it("refreshToken 쿠키가 없으면 세션 만료로 판단하고 요청하지 않는다", async () => {
+        it("refreshToken 쿠키가 없으면 세션 만료로 판단하고 요청하지 않는가?", async () => {
             setCookies({});
             const fetchMock = stubFetchRoutes({});
 
@@ -115,7 +115,7 @@ describe("serverApi (SSR 데이터 조회)", () => {
             expect(fetchMock).not.toHaveBeenCalled();
         });
 
-        it("재발급이 실패하면 세션 만료로 판단하고 경고를 남긴다", async () => {
+        it("재발급이 실패하면 세션 만료로 판단하고 경고를 남기는가?", async () => {
             setCookies({ refreshToken: "rt" });
             stubFetchRoutes({ [REFRESH_KEY]: () => emptyResponse(401) });
 
@@ -125,7 +125,7 @@ describe("serverApi (SSR 데이터 조회)", () => {
             expect(console.warn).toHaveBeenCalled();
         });
 
-        it("재발급 요청 자체가 실패하면 세션 만료로 판단하고 에러를 기록한다", async () => {
+        it("재발급 요청 자체가 실패하면 세션 만료로 판단하고 에러를 기록하는가?", async () => {
             setCookies({ refreshToken: "rt" });
             stubFetchRoutes({});
 
@@ -135,7 +135,7 @@ describe("serverApi (SSR 데이터 조회)", () => {
             expect(console.error).toHaveBeenCalled();
         });
 
-        it("재발급 시 refreshToken 쿠키를 그대로 백엔드에 전달한다", async () => {
+        it("재발급 시 refreshToken 쿠키를 그대로 백엔드에 전달하는가?", async () => {
             setCookies({ refreshToken: "rt-value" });
             const fetchMock = stubFetchRoutes({
                 [REFRESH_KEY]: refreshOk,
@@ -151,7 +151,7 @@ describe("serverApi (SSR 데이터 조회)", () => {
             );
         });
 
-        it("초기 데이터를 병렬 조회해 사용자, 대화방, 본인 개인 파일만 담아 반환한다", async () => {
+        it("초기 데이터를 병렬 조회해 사용자, 대화방, 본인 개인 파일만 담아 반환하는가?", async () => {
             setCookies({ refreshToken: "rt" });
             stubFetchRoutes({
                 [REFRESH_KEY]: refreshOk,
@@ -194,7 +194,7 @@ describe("serverApi (SSR 데이터 조회)", () => {
             expect(result.data.files?.map((f) => f.id)).toEqual(["mine"]);
         });
 
-        it("대화방 목록이 404 이면 빈 배열로 대체하고 오류로 기록하지 않는다", async () => {
+        it("대화방 목록이 404 이면 빈 배열로 대체하고 오류로 기록하지 않는가?", async () => {
             setCookies({ refreshToken: "rt" });
             stubFetchRoutes({
                 [REFRESH_KEY]: refreshOk,
@@ -211,7 +211,7 @@ describe("serverApi (SSR 데이터 조회)", () => {
             expect(console.error).not.toHaveBeenCalled();
         });
 
-        it("사용자 정보 조회가 실패해도 페이지 전체는 ok 로 두고 사용자 정보만 null 로 둔다", async () => {
+        it("사용자 정보 조회가 실패해도 페이지 전체는 ok 로 두고 사용자 정보만 null 로 두는가?", async () => {
             setCookies({ refreshToken: "rt" });
             stubFetchRoutes({
                 [REFRESH_KEY]: refreshOk,
@@ -230,7 +230,7 @@ describe("serverApi (SSR 데이터 조회)", () => {
     });
 
     describe("getChatRoomHistories", () => {
-        it("UUID 형식이 아니면 요청 없이 not-found 를 반환한다", async () => {
+        it("UUID 형식이 아니면 요청 없이 not-found 를 반환하는가?", async () => {
             const fetchMock = stubFetchRoutes({});
 
             expect(await getChatRoomHistories("not-uuid")).toEqual({
@@ -239,7 +239,7 @@ describe("serverApi (SSR 데이터 조회)", () => {
             expect(fetchMock).not.toHaveBeenCalled();
         });
 
-        it("refreshToken 쿠키가 없으면 expired 를 반환한다", async () => {
+        it("refreshToken 쿠키가 없으면 expired 를 반환하는가?", async () => {
             setCookies({});
             stubFetchRoutes({});
 
@@ -248,7 +248,7 @@ describe("serverApi (SSR 데이터 조회)", () => {
             });
         });
 
-        it("대화 내역을 조회해 메시지로 변환한다", async () => {
+        it("대화 내역을 조회해 메시지로 변환하는가?", async () => {
             setCookies({ refreshToken: "rt" });
             stubFetchRoutes({
                 [REFRESH_KEY]: refreshOk,
@@ -278,7 +278,7 @@ describe("serverApi (SSR 데이터 조회)", () => {
             });
         });
 
-        it("내역 조회에서 401 이면 expired 를 반환한다", async () => {
+        it("내역 조회에서 401 이면 expired 를 반환하는가?", async () => {
             setCookies({ refreshToken: "rt" });
             stubFetchRoutes({
                 [REFRESH_KEY]: refreshOk,
@@ -292,7 +292,7 @@ describe("serverApi (SSR 데이터 조회)", () => {
         });
 
         it.each([400, 403, 404])(
-            "내역 조회가 %i 이면 not-found 를 반환한다",
+            "내역 조회가 %i 이면 not-found 를 반환하는가?",
             async (status) => {
                 setCookies({ refreshToken: "rt" });
                 stubFetchRoutes({
@@ -307,7 +307,7 @@ describe("serverApi (SSR 데이터 조회)", () => {
             },
         );
 
-        it("그 밖의 서버 오류는 기록한 뒤 에러를 다시 던진다", async () => {
+        it("그 밖의 서버 오류는 기록한 뒤 에러를 다시 던지는가?", async () => {
             setCookies({ refreshToken: "rt" });
             stubFetchRoutes({
                 [REFRESH_KEY]: refreshOk,
@@ -321,14 +321,14 @@ describe("serverApi (SSR 데이터 조회)", () => {
     });
 
     describe("getAdminInitialData", () => {
-        it("refreshToken 쿠키가 없으면 expired 를 반환한다", async () => {
+        it("refreshToken 쿠키가 없으면 expired 를 반환하는가?", async () => {
             setCookies({});
             stubFetchRoutes({});
 
             expect(await getAdminInitialData()).toEqual({ status: "expired" });
         });
 
-        it("일반 사원이면 관리자 전용 API 를 호출하지 않고 관리자 데이터를 null 로 둔다", async () => {
+        it("일반 사원이면 관리자 전용 API 를 호출하지 않고 관리자 데이터를 null 로 두는가?", async () => {
             setCookies({ refreshToken: "rt" });
             const fetchMock = stubFetchRoutes({
                 [REFRESH_KEY]: refreshOk,
@@ -349,7 +349,7 @@ describe("serverApi (SSR 데이터 조회)", () => {
             expect(calledUsers).toBe(false);
         });
 
-        it("중간관리자는 같은 회사의 일반 사원만 보고 공용 파일과 사원별 파일을 묶는다", async () => {
+        it("중간관리자는 같은 회사의 일반 사원만 보고 공용 파일과 사원별 파일을 묶는가?", async () => {
             setCookies({ refreshToken: "rt" });
             stubFetchRoutes({
                 [REFRESH_KEY]: refreshOk,
@@ -389,7 +389,7 @@ describe("serverApi (SSR 데이터 조회)", () => {
             expect(result.data.userFilesMap?.[20260041]).toEqual([]);
         });
 
-        it("최고관리자는 전체 사원 목록을 본다", async () => {
+        it("최고관리자는 전체 사원 목록을 보는가?", async () => {
             setCookies({ refreshToken: "rt" });
             stubFetchRoutes({
                 [REFRESH_KEY]: refreshOk,

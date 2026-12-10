@@ -74,7 +74,7 @@ describe("PasswordResetRequestForm", () => {
         resetNavigationMocks();
     });
 
-    it("회사일련번호가 비어 있으면 안내하고 요청을 보내지 않으며 제출 버튼을 활성 상태로 둔다", async () => {
+    it("회사일련번호가 비어 있으면 안내하고 요청을 보내지 않으며 제출 버튼을 활성 상태로 두는가?", async () => {
         const fetchMock = stubFetch();
         const container = fillAndSubmit({ ...VALID_VALUES, companyCode: "" });
 
@@ -88,7 +88,7 @@ describe("PasswordResetRequestForm", () => {
         );
     });
 
-    it("사원번호가 비어 있으면 안내하고 요청을 보내지 않는다", async () => {
+    it("사원번호가 비어 있으면 안내하고 요청을 보내지 않는가?", async () => {
         const fetchMock = stubFetch();
         fillAndSubmit({ ...VALID_VALUES, employeeId: "" });
 
@@ -98,7 +98,7 @@ describe("PasswordResetRequestForm", () => {
         expect(fetchMock).not.toHaveBeenCalled();
     });
 
-    it("이메일이 비어 있으면 안내하고 요청을 보내지 않는다", async () => {
+    it("이메일이 비어 있으면 안내하고 요청을 보내지 않는가?", async () => {
         const fetchMock = stubFetch();
         fillAndSubmit({ ...VALID_VALUES, email: "" });
 
@@ -108,7 +108,7 @@ describe("PasswordResetRequestForm", () => {
         expect(fetchMock).not.toHaveBeenCalled();
     });
 
-    it("성공하면 회사일련번호, 사원번호, 이메일을 숫자/문자열로 보내고 성공 페이지로만 이동한다", async () => {
+    it("성공하면 회사일련번호, 사원번호, 이메일을 숫자/문자열로 보내고 성공 페이지로만 이동하는가?", async () => {
         const fetchMock = stubFetch();
         let captured: { path: string; body: unknown } | undefined;
         fetchMock.mockImplementation(async (input) => {
@@ -135,7 +135,7 @@ describe("PasswordResetRequestForm", () => {
         });
     });
 
-    it("서버가 400 을 반환하면 잘못된 정보 안내를 띄우고 제출 버튼을 다시 활성화한다", async () => {
+    it("서버가 400 을 반환하면 잘못된 정보 안내를 띄우고 제출 버튼을 다시 활성화하는가?", async () => {
         const fetchMock = stubFetch();
         fetchMock.mockResolvedValue(
             textResponse("정보 불일치", { status: 400 }),

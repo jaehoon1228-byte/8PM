@@ -10,7 +10,7 @@ describe("resetStores", () => {
         document.documentElement.classList.remove("dark");
     });
 
-    it("모든 스토어를 초기 상태로 되돌린다", () => {
+    it("모든 스토어를 초기 상태로 되돌리는가?", () => {
         usePreferenceStore.getState().setTheme(ThemeMode.Dark);
         usePreferenceStore.getState().setNotifications(true);
         useFileStore
@@ -39,7 +39,7 @@ describe("resetStores", () => {
         expect(useChatRuntimeStore.getState().runtimeMessages).toEqual({});
     });
 
-    it("persist 저장소(localStorage)의 항목을 비운다", () => {
+    it("persist 저장소(localStorage)의 항목을 비우는가?", () => {
         usePreferenceStore.getState().setNotifications(true);
         useFileStore.getState().setPersonalFiles(1, []);
         useChatSessionStore.getState().setChatSessions(1, []);
@@ -51,7 +51,7 @@ describe("resetStores", () => {
         expect(localStorage.getItem("mes-chat-sessions")).toBeNull();
     });
 
-    it("초기화 후 html 의 dark 클래스를 초기 테마(라이트)에 맞춰 제거한다", () => {
+    it("초기화 후 html 의 dark 클래스를 초기 테마(라이트)에 맞춰 제거하는가?", () => {
         usePreferenceStore.getState().setTheme(ThemeMode.Dark);
         document.documentElement.classList.add("dark");
 

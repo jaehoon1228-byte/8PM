@@ -48,7 +48,7 @@ describe("POST /api/v1/users", () => {
         resetMockDb();
     });
 
-    it("최고관리자가 유효한 사용자를 생성하면 201 을 반환한다", async () => {
+    it("최고관리자가 유효한 사용자를 생성하면 201 을 반환하는가?", async () => {
         const res = await createUser(joinBody(), SEED_USERS.master);
 
         expect(res.status).toBe(201);
@@ -60,7 +60,7 @@ describe("POST /api/v1/users", () => {
         ).toBe(true);
     });
 
-    it("비밀번호 8자(최소 길이)는 허용한다", async () => {
+    it("비밀번호 8자(최소 길이)는 허용하는가?", async () => {
         const res = await createUser(
             joinBody({ password: "Abcdef1!" }),
             SEED_USERS.master,
@@ -69,14 +69,14 @@ describe("POST /api/v1/users", () => {
         expect(res.status).toBe(201);
     });
 
-    it("비밀번호 256자(최대 길이)는 허용한다", async () => {
+    it("비밀번호 256자(최대 길이)는 허용하는가?", async () => {
         const password = `A1!${"a".repeat(253)}`;
         const res = await createUser(joinBody({ password }), SEED_USERS.master);
 
         expect(res.status).toBe(201);
     });
 
-    it("비밀번호 257자는 400 을 반환한다", async () => {
+    it("비밀번호 257자는 400 을 반환하는가?", async () => {
         const password = `A1!${"a".repeat(254)}`;
         const res = await createUser(joinBody({ password }), SEED_USERS.master);
 
@@ -84,7 +84,7 @@ describe("POST /api/v1/users", () => {
         expect(await res.text()).toBe(PASSWORD_RULE_MESSAGE);
     });
 
-    it("비밀번호 7자는 400 을 반환한다", async () => {
+    it("비밀번호 7자는 400 을 반환하는가?", async () => {
         const res = await createUser(
             joinBody({ password: "Abcde1!" }),
             SEED_USERS.master,
@@ -94,7 +94,7 @@ describe("POST /api/v1/users", () => {
         expect(await res.text()).toBe(PASSWORD_RULE_MESSAGE);
     });
 
-    it("특수문자가 없는 비밀번호는 400 을 반환한다", async () => {
+    it("특수문자가 없는 비밀번호는 400 을 반환하는가?", async () => {
         const res = await createUser(
             joinBody({ password: "Abcdefg1" }),
             SEED_USERS.master,
@@ -103,13 +103,13 @@ describe("POST /api/v1/users", () => {
         expect(res.status).toBe(400);
     });
 
-    it("하위관리자는 403 을 반환한다", async () => {
+    it("하위관리자는 403 을 반환하는가?", async () => {
         const res = await createUser(joinBody(), SEED_USERS.user);
 
         expect(res.status).toBe(403);
     });
 
-    it("중간관리자는 중간관리자 계정을 만들 수 없다", async () => {
+    it("중간관리자는 중간관리자 계정을 만들 수 없는가?", async () => {
         const res = await createUser(
             joinBody({ role: "ROLE_MANAGER" }),
             SEED_USERS.manager,
@@ -121,7 +121,7 @@ describe("POST /api/v1/users", () => {
         );
     });
 
-    it("중간관리자는 타 회사 사원을 등록할 수 없다", async () => {
+    it("중간관리자는 타 회사 사원을 등록할 수 없는가?", async () => {
         const res = await createUser(
             joinBody({ companyId: 20 }),
             SEED_USERS.manager,
@@ -133,7 +133,7 @@ describe("POST /api/v1/users", () => {
         );
     });
 
-    it("이미 존재하는 사원번호면 409 를 반환한다", async () => {
+    it("이미 존재하는 사원번호면 409 를 반환하는가?", async () => {
         const res = await createUser(
             joinBody({ employeeId: SEED_USERS.user.employeeId }),
             SEED_USERS.master,
@@ -142,7 +142,7 @@ describe("POST /api/v1/users", () => {
         expect(res.status).toBe(409);
     });
 
-    it("필수값이 없으면 400 을 반환한다", async () => {
+    it("필수값이 없으면 400 을 반환하는가?", async () => {
         const res = await createUser(
             joinBody({ email: undefined }),
             SEED_USERS.master,
@@ -157,7 +157,7 @@ describe("GET /api/v1/users", () => {
         resetMockDb();
     });
 
-    it("하위관리자는 403 을 반환한다", async () => {
+    it("하위관리자는 403 을 반환하는가?", async () => {
         const res = await GET(
             createRequest("/api/v1/users", { auth: SEED_USERS.user }),
         );
@@ -165,7 +165,7 @@ describe("GET /api/v1/users", () => {
         expect(res.status).toBe(403);
     });
 
-    it("중간관리자는 본인 회사의 최고관리자를 제외한 사용자 목록을 받는다", async () => {
+    it("중간관리자는 본인 회사의 최고관리자를 제외한 사용자 목록을 받는가?", async () => {
         const res = await GET(
             createRequest("/api/v1/users", { auth: SEED_USERS.manager }),
         );
@@ -177,7 +177,7 @@ describe("GET /api/v1/users", () => {
         ).toBe(true);
     });
 
-    it("최고관리자는 전체 사용자 목록을 받으며 비밀번호는 포함되지 않는다", async () => {
+    it("최고관리자는 전체 사용자 목록을 받으며 비밀번호는 포함되지 않는가?", async () => {
         const res = await GET(
             createRequest("/api/v1/users", { auth: SEED_USERS.master }),
         );

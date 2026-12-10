@@ -58,7 +58,7 @@ describe("DELETE /api/v1/users/[target]", () => {
         resetMockDb();
     });
 
-    it("하위관리자는 403 을 반환한다", async () => {
+    it("하위관리자는 403 을 반환하는가?", async () => {
         const res = await deleteUser(
             SEED_USERS.otherCompanyUser.employeeId,
             SEED_USERS.user,
@@ -68,7 +68,7 @@ describe("DELETE /api/v1/users/[target]", () => {
         expect(await res.text()).toBe("하위관리자는 탈퇴 권한이 없습니다.");
     });
 
-    it("중간관리자는 같은 회사 하위관리자를 탈퇴시키고 해당 사원의 개인 파일을 삭제한다", async () => {
+    it("중간관리자는 같은 회사 하위관리자를 탈퇴시키고 해당 사원의 개인 파일을 삭제하는가?", async () => {
         const db = getMockDb();
         const before = db.files.filter(
             (f) =>
@@ -101,7 +101,7 @@ describe("DELETE /api/v1/users/[target]", () => {
         ).toBe(false);
     });
 
-    it("중간관리자는 같은 회사의 다른 중간관리자를 탈퇴시킬 수 없다", async () => {
+    it("중간관리자는 같은 회사의 다른 중간관리자를 탈퇴시킬 수 없는가?", async () => {
         const db = getMockDb();
         const user = db.users.find(
             (u) =>
@@ -122,7 +122,7 @@ describe("DELETE /api/v1/users/[target]", () => {
         );
     });
 
-    it("중간관리자는 다른 회사 사원을 지정할 수 없다 (회사 지정은 최고관리자만 가능)", async () => {
+    it("중간관리자는 다른 회사 사원을 지정할 수 없는가?", async () => {
         const res = await deleteUser(
             SEED_USERS.otherCompanyUser.employeeId,
             SEED_USERS.manager,
@@ -133,7 +133,7 @@ describe("DELETE /api/v1/users/[target]", () => {
         expect(await res.text()).toBe("회사 지정은 최고관리자만 가능합니다.");
     });
 
-    it("중간관리자가 본인 회사를 companyId 로 지정해도 403 을 반환한다", async () => {
+    it("중간관리자가 본인 회사를 companyId 로 지정해도 403 을 반환하는가?", async () => {
         const res = await deleteUser(
             SEED_USERS.user.employeeId,
             SEED_USERS.manager,
@@ -144,7 +144,7 @@ describe("DELETE /api/v1/users/[target]", () => {
         expect(await res.text()).toBe("회사 지정은 최고관리자만 가능합니다.");
     });
 
-    it("대상 사원이 해당 회사에 없으면 404 를 반환한다", async () => {
+    it("대상 사원이 해당 회사에 없으면 404 를 반환하는가?", async () => {
         const res = await deleteUser(
             SEED_USERS.otherCompanyUser.employeeId,
             SEED_USERS.manager,
@@ -154,7 +154,7 @@ describe("DELETE /api/v1/users/[target]", () => {
         expect(await res.text()).toBe("유저가 존재하지 않습니다.");
     });
 
-    it("최고관리자는 companyId 로 지정한 회사의 사원만 탈퇴시킨다 (같은 사원번호의 다른 회사 계정은 유지)", async () => {
+    it("최고관리자는 companyId 로 지정한 회사의 사원만 탈퇴시키는가?", async () => {
         const db = getMockDb();
         const sameIdUser = db.users.find(
             (u) =>
@@ -187,7 +187,7 @@ describe("DELETE /api/v1/users/[target]", () => {
         ).toBe(false);
     });
 
-    it("최고관리자가 companyId 를 생략하면 요청자 회사의 사원을 탈퇴시킨다", async () => {
+    it("최고관리자가 companyId 를 생략하면 요청자 회사의 사원을 탈퇴시키는가?", async () => {
         const res = await deleteUser(
             SEED_USERS.manager.employeeId,
             SEED_USERS.master,
@@ -203,7 +203,7 @@ describe("PATCH /api/v1/users/[target]", () => {
         resetMockDb();
     });
 
-    it("최고관리자가 아니면 403 을 반환한다", async () => {
+    it("최고관리자가 아니면 403 을 반환하는가?", async () => {
         const res = await patchRole(
             SEED_USERS.user.employeeId,
             "ROLE_MANAGER",
@@ -213,7 +213,7 @@ describe("PATCH /api/v1/users/[target]", () => {
         expect(res.status).toBe(403);
     });
 
-    it("최고관리자는 권한 코드를 변경한다", async () => {
+    it("최고관리자는 권한 코드를 변경하는가?", async () => {
         const res = await patchRole(
             SEED_USERS.user.employeeId,
             "ROLE_MANAGER",
@@ -230,7 +230,7 @@ describe("PATCH /api/v1/users/[target]", () => {
         expect(target?.role).toBe("ROLE_MANAGER");
     });
 
-    it("유효하지 않은 권한 코드면 400 을 반환하고 권한을 바꾸지 않는다", async () => {
+    it("유효하지 않은 권한 코드면 400 을 반환하고 권한을 바꾸지 않는가?", async () => {
         const res = await patchRole(
             SEED_USERS.user.employeeId,
             "ROLE_ADMIN",
@@ -246,7 +246,7 @@ describe("PATCH /api/v1/users/[target]", () => {
         expect(target?.role).toBe("ROLE_USER");
     });
 
-    it("companyId 쿼리로 지정한 회사의 사원 권한을 변경한다", async () => {
+    it("companyId 쿼리로 지정한 회사의 사원 권한을 변경하는가?", async () => {
         const res = await PATCH(
             createRequest(
                 `/api/v1/users/${SEED_USERS.otherCompanyUser.employeeId}?companyId=20`,
@@ -270,7 +270,7 @@ describe("PATCH /api/v1/users/[target]", () => {
         expect(target?.role).toBe("ROLE_MANAGER");
     });
 
-    it("대상 사원이 없으면 404 를 반환한다", async () => {
+    it("대상 사원이 없으면 404 를 반환하는가?", async () => {
         const res = await patchRole(
             19990000,
             "ROLE_MANAGER",

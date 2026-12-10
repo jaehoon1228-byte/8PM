@@ -32,7 +32,7 @@ async function renderPage(
 }
 
 describe("app/reset-pw/success/page.tsx", () => {
-    it("type 이 없으면 재설정 안내 메일 발송 문구를 표시한다", async () => {
+    it("type 이 없으면 재설정 안내 메일 발송 문구를 표시하는가?", async () => {
         await renderPage({});
 
         expect(
@@ -41,7 +41,7 @@ describe("app/reset-pw/success/page.tsx", () => {
         expect(screen.queryByRole("link")).toBeNull();
     });
 
-    it("type 이 reset-success 가 아니면 메일 발송 문구를 표시한다", async () => {
+    it("type 이 reset-success 가 아니면 메일 발송 문구를 표시하는가?", async () => {
         await renderPage({ type: "other" });
 
         expect(
@@ -49,7 +49,7 @@ describe("app/reset-pw/success/page.tsx", () => {
         ).toBeTruthy();
     });
 
-    it("type 이 배열이면 메일 발송 문구를 표시한다", async () => {
+    it("type 이 배열이면 메일 발송 문구를 표시하는가?", async () => {
         await renderPage({ type: ["reset-success", "reset-success"] });
 
         expect(
@@ -57,7 +57,7 @@ describe("app/reset-pw/success/page.tsx", () => {
         ).toBeTruthy();
     });
 
-    it("type 이 reset-success 이면 재설정 완료 문구와 로그인 링크를 표시한다", async () => {
+    it("type 이 reset-success 이면 재설정 완료 문구와 로그인 링크를 표시하는가?", async () => {
         await renderPage({ type: "reset-success" });
 
         expect(

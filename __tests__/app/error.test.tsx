@@ -7,7 +7,7 @@ describe("app/error.tsx", () => {
         vi.spyOn(console, "error").mockImplementation(() => {});
     });
 
-    it("오류 안내 문구를 표시한다", () => {
+    it("오류 안내 문구를 표시하는가?", () => {
         render(<RootError error={new Error("boom")} retry={vi.fn()} />);
 
         expect(screen.getByText("문제가 발생했습니다")).toBeTruthy();
@@ -16,7 +16,7 @@ describe("app/error.tsx", () => {
         ).toBeTruthy();
     });
 
-    it("마운트 시 발생한 오류를 콘솔에 기록한다", () => {
+    it("마운트 시 발생한 오류를 콘솔에 기록하는가?", () => {
         const error = new Error("render failed");
 
         render(<RootError error={error} retry={vi.fn()} />);
@@ -24,7 +24,7 @@ describe("app/error.tsx", () => {
         expect(console.error).toHaveBeenCalledWith(error);
     });
 
-    it("다시 시도 버튼을 누르면 retry 를 한 번 호출한다", () => {
+    it("다시 시도 버튼을 누르면 retry 를 한 번 호출하는가?", () => {
         const retry = vi.fn();
         render(<RootError error={new Error("boom")} retry={retry} />);
 
@@ -33,7 +33,7 @@ describe("app/error.tsx", () => {
         expect(retry).toHaveBeenCalledTimes(1);
     });
 
-    it("digest 가 있는 오류도 동일하게 처리한다", () => {
+    it("digest 가 있는 오류도 동일하게 처리하는가?", () => {
         const error = Object.assign(new Error("boom"), { digest: "123456" });
 
         render(<RootError error={error} retry={vi.fn()} />);

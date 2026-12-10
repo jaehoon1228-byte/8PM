@@ -356,7 +356,7 @@ describe("AdminDashboard", () => {
     });
 
     describe("초기 렌더링", () => {
-        it("관리자는 사용자 이름과 공용 문서, 소속 사원 목록을 보여준다", () => {
+        it("관리자는 사용자 이름과 공용 문서, 소속 사원 목록을 보여주는가?", () => {
             renderAdmin();
 
             expect(screen.getByText("김관리 님")).toBeDefined();
@@ -369,7 +369,7 @@ describe("AdminDashboard", () => {
             expect(screen.getByText("총 3명")).toBeDefined();
         });
 
-        it("본인 계정 행에는 본인 표시를 붙인다", () => {
+        it("본인 계정 행에는 본인 표시를 붙이는가?", () => {
             renderAdmin();
 
             expect(
@@ -378,20 +378,20 @@ describe("AdminDashboard", () => {
             expect(within(getUserRow("홍길동")).queryByText("본인")).toBeNull();
         });
 
-        it("일반 관리자에게는 회사 목록 섹션을 보여주지 않는다", () => {
+        it("일반 관리자에게는 회사 목록 섹션을 보여주지 않는가?", () => {
             renderAdmin();
 
             expect(screen.queryByText("등록된 회사 목록")).toBeNull();
         });
 
-        it("관리자 권한이 없으면 채팅 화면으로 이동한다", () => {
+        it("관리자 권한이 없으면 채팅 화면으로 이동하는가?", () => {
             renderAdmin({ userInfo: { ...MANAGER, role: "ROLE_USER" } });
 
             expect(routerMock.replace).toHaveBeenCalledWith("/chat");
             expect(fetchCompanySharedFiles).not.toHaveBeenCalled();
         });
 
-        it("SSR 초기 데이터가 없으면 불러오는 중 문구 후 목록을 보여준다", async () => {
+        it("SSR 초기 데이터가 없으면 불러오는 중 문구 후 목록을 보여주는가?", async () => {
             renderAdmin({ noInitialData: true });
 
             expect(
@@ -400,7 +400,7 @@ describe("AdminDashboard", () => {
             expect(await screen.findByText("품질기준.pdf")).toBeDefined();
         });
 
-        it("공용 파일 목록 조회에 실패하면 오류 배너를 보여준다", async () => {
+        it("공용 파일 목록 조회에 실패하면 오류 배너를 보여주는가?", async () => {
             vi.mocked(fetchCompanySharedFiles).mockRejectedValue(
                 createHttpError(500),
             );
@@ -414,7 +414,7 @@ describe("AdminDashboard", () => {
             ).toBeDefined();
         });
 
-        it("세션이 만료되면 로그인 페이지로 이동한다", async () => {
+        it("세션이 만료되면 로그인 페이지로 이동하는가?", async () => {
             renderAdmin();
             vi.mocked(fetchAdminUsers).mockRejectedValueOnce(
                 createHttpError(401),
@@ -427,7 +427,7 @@ describe("AdminDashboard", () => {
             );
         });
 
-        it("사원 목록 새로고침에 실패하면 오류 배너를 보여준다", async () => {
+        it("사원 목록 새로고침에 실패하면 오류 배너를 보여주는가?", async () => {
             renderAdmin();
             vi.mocked(fetchAdminUsers).mockRejectedValueOnce(
                 new Error("network"),
@@ -442,7 +442,7 @@ describe("AdminDashboard", () => {
     });
 
     describe("최고관리자 회사 전환", () => {
-        it("등록된 회사 목록과 회사별 사원 수를 보여준다", async () => {
+        it("등록된 회사 목록과 회사별 사원 수를 보여주는가?", async () => {
             renderAdmin({ userInfo: MASTER });
 
             expect(screen.getByText("등록된 회사 목록")).toBeDefined();
@@ -452,7 +452,7 @@ describe("AdminDashboard", () => {
             expect(await findCompanyCard("다른 회사")).toBeDefined();
         });
 
-        it("다른 회사를 선택하면 해당 회사의 공용 파일과 사원 목록으로 전환한다", async () => {
+        it("다른 회사를 선택하면 해당 회사의 공용 파일과 사원 목록으로 전환하는가?", async () => {
             renderAdmin({ userInfo: MASTER });
 
             fireEvent.click(await findCompanyCard("다른 회사"));
@@ -463,7 +463,7 @@ describe("AdminDashboard", () => {
             expect(fetchCompanySharedFiles).toHaveBeenLastCalledWith(20);
         });
 
-        it("이미 선택된 회사를 다시 누르면 요청을 보내지 않는다", () => {
+        it("이미 선택된 회사를 다시 누르면 요청을 보내지 않는가?", () => {
             renderAdmin({ userInfo: MASTER });
             const callCount = vi.mocked(fetchCompanySharedFiles).mock.calls
                 .length;
@@ -475,7 +475,7 @@ describe("AdminDashboard", () => {
             );
         });
 
-        it("이전 회사의 늦은 응답은 현재 회사의 공용 파일을 덮어쓰지 않는다", async () => {
+        it("이전 회사의 늦은 응답은 현재 회사의 공용 파일을 덮어쓰지 않는가?", async () => {
             renderAdmin({ userInfo: MASTER });
             const pending = createDeferred<UploadedFile[]>();
             vi.mocked(fetchCompanySharedFiles).mockReturnValueOnce(
@@ -499,7 +499,7 @@ describe("AdminDashboard", () => {
     });
 
     describe("공용 문서 업로드", () => {
-        it("허용되지 않은 확장자는 업로드하지 않고 안내한다", () => {
+        it("허용되지 않은 확장자는 업로드하지 않고 안내하는가?", () => {
             const { container } = renderAdmin();
             const file = new File(["data"], "악성.exe");
 
@@ -515,7 +515,7 @@ describe("AdminDashboard", () => {
             expect(uploadFiles).not.toHaveBeenCalled();
         });
 
-        it("10MB 를 초과하는 파일은 업로드하지 않고 안내한다", () => {
+        it("10MB 를 초과하는 파일은 업로드하지 않고 안내하는가?", () => {
             const { container } = renderAdmin();
             const file = new File(["data"], "대용량.pdf");
             Object.defineProperty(file, "size", {
@@ -534,7 +534,7 @@ describe("AdminDashboard", () => {
             expect(uploadFiles).not.toHaveBeenCalled();
         });
 
-        it("정확히 10MB 인 파일은 허용한다", () => {
+        it("정확히 10MB 인 파일은 허용하는가?", () => {
             const { container } = renderAdmin();
             const file = new File(["data"], "경계값.pdf");
             Object.defineProperty(file, "size", { value: 10 * 1024 * 1024 });
@@ -551,7 +551,7 @@ describe("AdminDashboard", () => {
             );
         });
 
-        it("같은 이름(대소문자 무시)의 공용 파일이 있으면 중복 안내 모달을 띄우고 업로드하지 않는다", () => {
+        it("같은 이름의 공용 파일이 있으면 중복 안내 모달을 띄우고 업로드하지 않는가?", () => {
             const { container } = renderAdmin();
             const file = new File(["data"], "품질기준.PDF");
 
@@ -571,7 +571,7 @@ describe("AdminDashboard", () => {
             expect(screen.queryByText("이미 존재하는 파일입니다.")).toBeNull();
         });
 
-        it("중복이 아닌 파일만 업로드하고 성공 메시지와 목록을 갱신한다", async () => {
+        it("중복이 아닌 파일만 업로드하고 성공 메시지와 목록을 갱신하는가?", async () => {
             vi.mocked(uploadFiles).mockResolvedValue({
                 uploaded: [{ id: "n1", name: "신규자료.pdf", size: "100KB" }],
                 failed: [],
@@ -602,7 +602,7 @@ describe("AdminDashboard", () => {
             );
         });
 
-        it("서버가 중복으로 판정한 파일은 중복 안내 모달에 표시한다", async () => {
+        it("서버가 중복으로 판정한 파일은 중복 안내 모달에 표시하는가?", async () => {
             vi.mocked(uploadFiles).mockResolvedValue({
                 uploaded: [],
                 failed: [
@@ -624,7 +624,7 @@ describe("AdminDashboard", () => {
             ).toBeDefined();
         });
 
-        it("업로드 실패 사유를 배너에 표시한다", async () => {
+        it("업로드 실패 사유를 배너에 표시하는가?", async () => {
             vi.mocked(uploadFiles).mockResolvedValue({
                 uploaded: [],
                 failed: [
@@ -647,7 +647,7 @@ describe("AdminDashboard", () => {
             ).toBeDefined();
         });
 
-        it("업로드 요청이 예외로 끝나면 기본 안내 메시지를 보여준다", async () => {
+        it("업로드 요청이 예외로 끝나면 기본 안내 메시지를 보여주는가?", async () => {
             vi.mocked(uploadFiles).mockRejectedValue(new Error("network"));
             const { container } = renderAdmin();
 
@@ -662,7 +662,7 @@ describe("AdminDashboard", () => {
             ).toBeDefined();
         });
 
-        it("업로드 중에는 버튼 문구를 업로드 중으로 바꾼다", async () => {
+        it("업로드 중에는 버튼 문구를 업로드 중으로 바꾸는가?", async () => {
             const pending = createDeferred<{
                 uploaded: UploadedFile[];
                 failed: { name: string; reason: string }[];
@@ -684,7 +684,7 @@ describe("AdminDashboard", () => {
     });
 
     describe("사원별 개별 파일", () => {
-        it("사원 행을 누르면 개별 파일 목록을 서버에서 조회해 보여준다", async () => {
+        it("사원 행을 누르면 개별 파일 목록을 서버에서 조회해 보여주는가?", async () => {
             renderAdmin({
                 initialData: createInitialData({ userFilesMap: {} }),
             });
@@ -698,7 +698,7 @@ describe("AdminDashboard", () => {
             expect(await screen.findByText("개인메모.docx")).toBeDefined();
         });
 
-        it("펼친 사원 행을 다시 누르면 목록을 접는다", async () => {
+        it("펼친 사원 행을 다시 누르면 목록을 접는가?", async () => {
             renderAdmin();
             await flushAsync();
 
@@ -709,7 +709,7 @@ describe("AdminDashboard", () => {
             expect(screen.queryByText("개인메모.docx")).toBeNull();
         });
 
-        it("개별 파일을 업로드하면 대상 사원 ID 로 업로드하고 목록에 추가한다", async () => {
+        it("개별 파일을 업로드하면 대상 사원 ID 로 업로드하고 목록에 추가하는가?", async () => {
             vi.mocked(uploadFiles).mockResolvedValue({
                 uploaded: [{ id: "p2", name: "신규메모.pdf", size: "5KB" }],
                 failed: [],
@@ -744,7 +744,7 @@ describe("AdminDashboard", () => {
             expect(await screen.findByText("신규메모.pdf")).toBeDefined();
         });
 
-        it("같은 이름의 개별 파일이 있으면 중복 안내 모달을 띄우고 업로드하지 않는다", () => {
+        it("같은 이름의 개별 파일이 있으면 중복 안내 모달을 띄우고 업로드하지 않는가?", () => {
             const { container } = renderAdmin();
 
             fireEvent.click(screen.getByText("홍길동"));
@@ -761,7 +761,7 @@ describe("AdminDashboard", () => {
             expect(uploadFiles).not.toHaveBeenCalled();
         });
 
-        it("개별 파일도 확장자 검증을 거친다", () => {
+        it("개별 파일도 확장자 검증을 거치는가?", () => {
             const { container } = renderAdmin();
 
             fireEvent.click(screen.getByText("홍길동"));
@@ -782,7 +782,7 @@ describe("AdminDashboard", () => {
     });
 
     describe("삭제 확인 모달", () => {
-        it("사용자 삭제 확인에서 아니오를 누르면 닫고 삭제하지 않는다", () => {
+        it("사용자 삭제 확인에서 아니오를 누르면 닫고 삭제하지 않는가?", () => {
             renderAdmin();
 
             fireEvent.click(
@@ -802,7 +802,7 @@ describe("AdminDashboard", () => {
             expect(deleteAdminUser).not.toHaveBeenCalled();
         });
 
-        it("관리자가 사용자 삭제를 확인하면 사번만 전달해 삭제하고 목록에서 제거한다", async () => {
+        it("관리자가 사용자 삭제를 확인하면 사번만 전달해 삭제하고 목록에서 제거하는가?", async () => {
             renderAdmin();
 
             fireEvent.click(
@@ -821,7 +821,7 @@ describe("AdminDashboard", () => {
             ).toBeDefined();
         });
 
-        it("최고관리자는 본인 회사 사용자를 삭제할 때 대상 회사 번호를 함께 전달한다", async () => {
+        it("최고관리자는 본인 회사 사용자를 삭제할 때 대상 회사 번호를 함께 전달하는가?", async () => {
             renderAdmin({ userInfo: MASTER });
 
             fireEvent.click(
@@ -834,7 +834,7 @@ describe("AdminDashboard", () => {
             );
         });
 
-        it("최고관리자가 다른 회사를 선택한 뒤 삭제하면 해당 사용자의 회사 번호를 전달한다", async () => {
+        it("최고관리자가 다른 회사를 선택한 뒤 삭제하면 해당 사용자의 회사 번호를 전달하는가?", async () => {
             renderAdmin({ userInfo: MASTER });
 
             fireEvent.click(await findCompanyCard("다른 회사"));
@@ -850,7 +850,7 @@ describe("AdminDashboard", () => {
             );
         });
 
-        it("공용 파일 삭제를 확인하면 파일을 삭제하고 목록에서 제거한다", async () => {
+        it("공용 파일 삭제를 확인하면 파일을 삭제하고 목록에서 제거하는가?", async () => {
             renderAdmin();
 
             fireEvent.click(screen.getAllByTitle("공용 데이터 파일 삭제")[0]);
@@ -870,7 +870,7 @@ describe("AdminDashboard", () => {
             ).toBeDefined();
         });
 
-        it("삭제 요청이 실패하면 오류 배너를 보여주고 모달을 닫는다", async () => {
+        it("삭제 요청이 실패하면 오류 배너를 보여주고 모달을 닫는가?", async () => {
             vi.mocked(deleteFile).mockRejectedValue(new Error("network"));
             renderAdmin();
 
@@ -885,7 +885,7 @@ describe("AdminDashboard", () => {
             ).toBeNull();
         });
 
-        it("개별 파일 삭제를 확인하면 해당 파일만 삭제한다", async () => {
+        it("개별 파일 삭제를 확인하면 해당 파일만 삭제하는가?", async () => {
             renderAdmin();
             await flushAsync();
 
@@ -902,7 +902,7 @@ describe("AdminDashboard", () => {
             ).toBeDefined();
         });
 
-        it("Escape 키로 삭제 확인 모달을 닫는다", () => {
+        it("Escape 키로 삭제 확인 모달을 닫는가?", () => {
             renderAdmin();
 
             fireEvent.click(
@@ -917,7 +917,7 @@ describe("AdminDashboard", () => {
             ).toBeNull();
         });
 
-        it("배경을 클릭하면 삭제 확인 모달을 닫는다", () => {
+        it("배경을 클릭하면 삭제 확인 모달을 닫는가?", () => {
             renderAdmin();
 
             fireEvent.click(
@@ -934,7 +934,7 @@ describe("AdminDashboard", () => {
             ).toBeNull();
         });
 
-        it("삭제 처리 중에는 Escape 와 배경 클릭으로 모달이 닫히지 않는다", async () => {
+        it("삭제 처리 중에는 Escape 와 배경 클릭으로 모달이 닫히지 않는가?", async () => {
             const pending = createDeferred<string>();
             vi.mocked(deleteAdminUser).mockReturnValue(pending.promise);
             renderAdmin();
@@ -965,7 +965,7 @@ describe("AdminDashboard", () => {
     });
 
     describe("계정 생성", () => {
-        it("계정 생성 모달에 고정된 회사 번호를 보여주고 수정할 수 없게 한다", () => {
+        it("계정 생성 모달에 고정된 회사 번호를 보여주고 수정할 수 없게 하는가?", () => {
             renderAdmin();
 
             fireEvent.click(screen.getByRole("button", { name: "계정 생성" }));
@@ -976,7 +976,7 @@ describe("AdminDashboard", () => {
             expect(companyInput.disabled).toBe(true);
         });
 
-        it("올바른 값을 입력하면 하위관리자 계정을 생성하고 목록을 다시 조회한다", async () => {
+        it("올바른 값을 입력하면 하위관리자 계정을 생성하고 목록을 다시 조회하는가?", async () => {
             renderAdmin();
             const fetchCallCount = vi.mocked(fetchAdminUsers).mock.calls.length;
             fillAccountForm(VALID_ACCOUNT);
@@ -1002,7 +1002,7 @@ describe("AdminDashboard", () => {
             ).toBeGreaterThan(fetchCallCount);
         });
 
-        it("사원번호가 숫자가 아니면 오류를 보여준다", () => {
+        it("사원번호가 숫자가 아니면 오류를 보여주는가?", () => {
             renderAdmin();
             fillAccountForm({ ...VALID_ACCOUNT, employeeId: "abc" });
 
@@ -1014,7 +1014,7 @@ describe("AdminDashboard", () => {
             expect(createAdminUser).not.toHaveBeenCalled();
         });
 
-        it("이름이 공백뿐이면 오류를 보여준다", () => {
+        it("이름이 공백뿐이면 오류를 보여주는가?", () => {
             renderAdmin();
             fillAccountForm({ ...VALID_ACCOUNT, username: "   " });
 
@@ -1024,7 +1024,7 @@ describe("AdminDashboard", () => {
             expect(createAdminUser).not.toHaveBeenCalled();
         });
 
-        it("이메일에 @ 가 없으면 오류를 보여준다", () => {
+        it("이메일에 @ 가 없으면 오류를 보여주는가?", () => {
             renderAdmin();
             fillAccountForm({ ...VALID_ACCOUNT, email: "invalid-email" });
 
@@ -1042,7 +1042,7 @@ describe("AdminDashboard", () => {
             ["숫자가 없는 경우", "abcdefgh!"],
             ["허용되지 않은 특수문자", "Passw0rd^"],
         ])(
-            "비밀번호가 정책을 벗어나면 오류를 보여준다 (%s)",
+            "비밀번호가 정책을 벗어나면 오류를 보여주는가?",
             (_label, password) => {
                 renderAdmin();
                 fillAccountForm({
@@ -1058,7 +1058,7 @@ describe("AdminDashboard", () => {
             },
         );
 
-        it("비밀번호가 257자이면 거부한다", () => {
+        it("비밀번호가 257자이면 거부하는가?", () => {
             renderAdmin();
             const password = `a1!${"a".repeat(254)}`;
             fillAccountForm({
@@ -1073,7 +1073,7 @@ describe("AdminDashboard", () => {
             expect(createAdminUser).not.toHaveBeenCalled();
         });
 
-        it("비밀번호가 256자이면 허용한다", async () => {
+        it("비밀번호가 256자이면 허용하는가?", async () => {
             renderAdmin();
             const password = `a1!${"a".repeat(253)}`;
             fillAccountForm({
@@ -1091,7 +1091,7 @@ describe("AdminDashboard", () => {
             );
         });
 
-        it("비밀번호 재입력이 다르면 오류를 보여준다", () => {
+        it("비밀번호 재입력이 다르면 오류를 보여주는가?", () => {
             renderAdmin();
             fillAccountForm({
                 ...VALID_ACCOUNT,
@@ -1108,7 +1108,7 @@ describe("AdminDashboard", () => {
             expect(createAdminUser).not.toHaveBeenCalled();
         });
 
-        it("생성 요청이 실패하면 모달 안에 오류 문구를 보여주고 모달을 유지한다", async () => {
+        it("생성 요청이 실패하면 모달 안에 오류 문구를 보여주고 모달을 유지하는가?", async () => {
             vi.mocked(createAdminUser).mockRejectedValue(
                 new Error("duplicate"),
             );
@@ -1123,7 +1123,7 @@ describe("AdminDashboard", () => {
             expect(screen.getByText("사용자 계정 추가")).toBeDefined();
         });
 
-        it("생성 중에는 버튼 문구를 바꾸고 Escape 와 배경 클릭으로 닫히지 않는다", async () => {
+        it("생성 중에는 버튼 문구를 바꾸고 Escape 와 배경 클릭으로 닫히지 않는가?", async () => {
             const pending = createDeferred<string>();
             vi.mocked(createAdminUser).mockReturnValue(pending.promise);
             renderAdmin();
@@ -1146,7 +1146,7 @@ describe("AdminDashboard", () => {
             });
         });
 
-        it("취소 버튼과 Escape 키로 계정 생성 모달을 닫는다", () => {
+        it("취소 버튼과 Escape 키로 계정 생성 모달을 닫는가?", () => {
             renderAdmin();
 
             fireEvent.click(screen.getByRole("button", { name: "계정 생성" }));
@@ -1158,7 +1158,7 @@ describe("AdminDashboard", () => {
             expect(screen.queryByText("사용자 계정 추가")).toBeNull();
         });
 
-        it("모달을 다시 열면 이전 오류 메시지를 지운다", () => {
+        it("모달을 다시 열면 이전 오류 메시지를 지우는가?", () => {
             renderAdmin();
             fillAccountForm({ ...VALID_ACCOUNT, username: "" });
             fireEvent.submit(getAccountForm());
@@ -1170,7 +1170,7 @@ describe("AdminDashboard", () => {
             expect(screen.queryByText("사원 이름을 입력해주세요.")).toBeNull();
         });
 
-        it("비밀번호 안내 문구에 8-256자 조건을 표시한다", () => {
+        it("비밀번호 안내 문구에 8-256자 조건을 표시하는가?", () => {
             renderAdmin();
             fireEvent.click(screen.getByRole("button", { name: "계정 생성" }));
 
@@ -1181,7 +1181,7 @@ describe("AdminDashboard", () => {
     });
 
     describe("검색", () => {
-        it("공용 파일명으로 검색하면 일치하는 파일만 보여준다", () => {
+        it("공용 파일명으로 검색하면 일치하는 파일만 보여주는가?", () => {
             renderAdmin();
 
             fireEvent.change(
@@ -1195,7 +1195,7 @@ describe("AdminDashboard", () => {
             expect(screen.queryByText("품질기준.pdf")).toBeNull();
         });
 
-        it("검색 결과가 없으면 안내 문구를 보여준다", () => {
+        it("검색 결과가 없으면 안내 문구를 보여주는가?", () => {
             renderAdmin();
 
             fireEvent.change(
@@ -1210,7 +1210,7 @@ describe("AdminDashboard", () => {
             ).toBeDefined();
         });
 
-        it("사원 검색은 이메일로도 찾을 수 있다", () => {
+        it("사원 검색은 이메일로도 찾을 수 있는가?", () => {
             renderAdmin();
 
             fireEvent.change(
@@ -1224,7 +1224,7 @@ describe("AdminDashboard", () => {
             expect(screen.queryByText("홍길동")).toBeNull();
         });
 
-        it("검색어 지우기 버튼을 누르면 전체 목록을 다시 보여준다", () => {
+        it("검색어 지우기 버튼을 누르면 전체 목록을 다시 보여주는가?", () => {
             renderAdmin();
             const input = screen.getByPlaceholderText(
                 "공용 데이터 파일명 또는 확장자(PDF, DOCX, XLSX, CSV 등) 검색...",
@@ -1242,7 +1242,7 @@ describe("AdminDashboard", () => {
     });
 
     describe("알림 배너", () => {
-        it("배너의 닫기 버튼을 누르면 사라진다", () => {
+        it("배너의 닫기 버튼을 누르면 사라지는가?", () => {
             const { container } = renderAdmin();
             fireEvent.change(getFileInput(container, SHARED_INPUT), {
                 target: { files: [new File(["a"], "악성.exe")] },
@@ -1254,7 +1254,7 @@ describe("AdminDashboard", () => {
             expect(screen.queryByText(/악성\.exe/)).toBeNull();
         });
 
-        it("4초가 지나면 자동으로 사라진다", () => {
+        it("4초가 지나면 자동으로 사라지는가?", () => {
             vi.useFakeTimers();
             const { container } = renderAdmin();
             fireEvent.change(getFileInput(container, SHARED_INPUT), {
