@@ -1,4 +1,4 @@
-name: 타입 검사 및 ESLint
+name: tsc / ESLint / Vitest
 on:
   pull_request:
     types:
