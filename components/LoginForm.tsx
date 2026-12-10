@@ -108,7 +108,7 @@ export default function LoginForm() {
 
             {loginFailed && <BadRequest />}
             {serverError && (
-                <BadRequest message="로그인에 실패했습니다. 잠시 후 다시 시도하세요." />
+                <BadRequest message="로그인에 실패했습니다. 잠시 후 다시 시도해 주세요." />
             )}
 
             <Form

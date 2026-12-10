@@ -119,7 +119,7 @@ describe("LoginForm", () => {
 
         expect(
             await screen.findByText(
-                "로그인에 실패했습니다. 잠시 후 다시 시도하세요.",
+                "로그인에 실패했습니다. 잠시 후 다시 시도해 주세요.",
             ),
         ).toBeTruthy();
         expect(
@@ -135,7 +135,7 @@ describe("LoginForm", () => {
 
         expect(
             await screen.findByText(
-                "로그인에 실패했습니다. 잠시 후 다시 시도하세요.",
+                "로그인에 실패했습니다. 잠시 후 다시 시도해 주세요.",
             ),
         ).toBeTruthy();
     });
@@ -147,7 +147,7 @@ describe("LoginForm", () => {
 
         expect(
             await screen.findByText(
-                "로그인에 실패했습니다. 잠시 후 다시 시도하세요.",
+                "로그인에 실패했습니다. 잠시 후 다시 시도해 주세요.",
             ),
         ).toBeTruthy();
         expect(routerMock.push).not.toHaveBeenCalled();
