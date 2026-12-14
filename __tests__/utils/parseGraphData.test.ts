@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { parseGraphDataFromText } from "@/utils/parseGraphData";
+import { getYAxisScale, parseGraphDataFromText } from "@/utils/parseGraphData";
 
 /**
  * `<GraphData>` 태그 하나를 포함한 응답 문자열을 만듭니다.
@@ -171,5 +171,55 @@ describe("parseGraphDataFromText", () => {
 
             expect(result.cleanText).toBe("앞\n\n뒤");
         });
+    });
+});
+
+describe("getYAxisScale", () => {
+    /**
+     * Y 값 배열로 차트 데이터 목록을 만듭니다.
+     * @param ys Y 값 배열
+     * @returns ChartDataPoint 목록
+     */
+    function toPoints(ys: number[]) {
+        return ys.map((y, i) => ({ x: String(i), y }));
+    }
+
+    it("작은 소수 값 범위는 0.2 단위 눈금으로 계산하는가?", () => {
+        const result = getYAxisScale(toPoints([99.25, 98.76, 99.21]));
+
+        expect(result.domain).toEqual([98.6, 99.4]);
+        expect(result.ticks).toEqual([98.6, 98.8, 99, 99.2, 99.4]);
+    });
+
+    it("양수 값 범위의 하단은 0 부터 시작하는가?", () => {
+        const result = getYAxisScale(toPoints([1189, 993, 396, 1784, 1789]));
+
+        expect(result.domain).toEqual([0, 2000]);
+    });
+
+    it("값이 하나뿐이면 0 부터 값을 포함하는 범위를 사용하는가?", () => {
+        const result = getYAxisScale(toPoints([5]));
+
+        expect(result.domain[0]).toBe(0);
+        expect(result.domain[1]).toBeGreaterThanOrEqual(5);
+    });
+
+    it("모든 값이 0 이면 0 부터 1 까지 범위를 사용하는가?", () => {
+        const result = getYAxisScale(toPoints([0, 0]));
+
+        expect(result.domain).toEqual([0, 1]);
+    });
+
+    it("음수 값 범위의 상단은 0 이하로 유지되는가?", () => {
+        const result = getYAxisScale(toPoints([-99.25, -98.76, -99.21]));
+
+        expect(result.domain).toEqual([-99.4, -98.6]);
+    });
+
+    it("양수와 음수가 섞이면 두 값을 모두 포함하는 범위를 사용하는가?", () => {
+        const [min, max] = getYAxisScale(toPoints([-10, 10])).domain;
+
+        expect(min).toBeLessThan(-10);
+        expect(max).toBeGreaterThanOrEqual(10);
     });
 });

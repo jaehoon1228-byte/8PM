@@ -10,7 +10,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Bot, Paperclip, Send, User } from "lucide-react";
 import type { ChartDataPoint, ChatSession } from "@/types/dashboard";
 import { formatTime } from "@/utils/endpoints";
-import { parseGraphDataFromText } from "@/utils/parseGraphData";
+import { getYAxisScale, parseGraphDataFromText } from "@/utils/parseGraphData";
 import { parseOptionalDateTime } from "@/utils/time";
 import {
     BarChart,
@@ -169,7 +169,8 @@ export default function ChatPanel({
                         const resolvedChartData = msg.chartData && msg.chartData.length > 0 ? msg.chartData : parsed.chartData;
                         const resolvedChartType = parsed.chartType;
                         const displayText = !isUser && parsed.chartData.length > 0 ? parsed.cleanText : msg.text;
-                        
+                        const yAxisScale = getYAxisScale(resolvedChartData);
+
                         return (
                             <div
                                 key={msg.id}
@@ -212,7 +213,7 @@ export default function ChatPanel({
                                                         <LineChart data={resolvedChartData} margin={{top:5, right:12, left:-10, bottom:0}}>
                                                             <CartesianGrid strokeDasharray="3 3" vertical={false} opacity={0.3}/>
                                                             <XAxis dataKey="x" tick={{fontSize: 11}}/>
-                                                            <YAxis tick={{fontSize: 11}} width={55}/>
+                                                            <YAxis tick={{fontSize: 11}} width={55} domain={yAxisScale.domain} ticks={yAxisScale.ticks}/>
                                                             <Tooltip contentStyle={{backgroundColor:"#1f2937", color:"#fff", borderRadius:"8px", fontSize:"12px"}}/>
                                                             <Line type="monotone" dataKey="y" stroke="#6366f1" strokeWidth={2.5} dot={{r:3}} activeDot={{r:5}}/>
                                                         </LineChart>
@@ -220,7 +221,7 @@ export default function ChatPanel({
                                                         <BarChart data={resolvedChartData} margin={{top:5, right:10, left:-20, bottom:0}}>
                                                             <CartesianGrid strokeDasharray="3 3" vertical={false} opacity={0.3}/>
                                                             <XAxis dataKey="x" tick={{fontSize: 11}}/>
-                                                            <YAxis tick={{fontSize: 11}} width={55}/>
+                                                            <YAxis tick={{fontSize: 11}} width={55} domain={yAxisScale.domain} ticks={yAxisScale.ticks}/>
                                                             <Tooltip contentStyle={{backgroundColor:"#1f2937", color:"#fff", borderRadius:"8px", fontSize:"12px" }}/>
                                                             <Bar dataKey="y" fill="#6366f1" radius={[4, 4, 0, 0]}/>
                                                         </BarChart>

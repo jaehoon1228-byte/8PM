@@ -101,3 +101,67 @@ export function parseGraphDataFromText(rawText: string): ParsedGraphMessage {
         chartType,
     };
 }
+
+/**
+ * 원본 눈금 간격을 1, 2, 2.5, 5, 10 에 10의 거듭제곱을 곱한 보기 좋은 간격으로 올립니다.
+ * @param rawStep 계산된 원본 눈금 간격
+ * @returns 보기 좋은 눈금 간격
+ */
+function niceStep(rawStep: number): number {
+    const magnitude = 10 ** Math.floor(Math.log10(rawStep));
+    const ratio = rawStep / magnitude;
+    const candidate = [1, 2, 2.5, 5, 10].find((c) => ratio <= c + 1e-9) ?? 10;
+    return candidate * magnitude;
+}
+
+/**
+ * Y 축 범위와 눈금 계산 결과입니다.
+ */
+export interface YAxisScale {
+    /** 축의 최소 값과 최대 값입니다. */
+    domain: [number, number];
+    /** 축에 표시할 눈금 값 목록입니다. */
+    ticks: number[];
+}
+
+/**
+ * 차트 데이터의 Y 값 범위에 맞는 축 범위와 눈금을 계산합니다.
+ * 모든 Y 값이 같으면 0 을 포함한 범위를 사용하며, 가장 작은 막대가 보이도록 하단 눈금을 한 칸 더 내립니다.
+ * @param data 차트 데이터 목록
+ * @returns 축 범위(domain)와 눈금(ticks)
+ */
+export function getYAxisScale(data: ChartDataPoint[]): YAxisScale {
+    const values = data.map((p) => p.y);
+    let min = values.length > 0 ? Math.min(...values) : 0;
+    let max = values.length > 0 ? Math.max(...values) : 0;
+
+    // 모든 값이 같으면 0 기준 범위 사용
+    if (min === max) {
+        min = Math.min(min, 0);
+        max = Math.max(max, 0);
+        if (min === max) max = 1;
+    }
+
+    const step = niceStep((max - min) / 4);
+
+    // 가장 작은 막대 보이도록 유지
+    let lowerIndex = Math.floor(min / step);
+    if (min - lowerIndex * step < step / 2) lowerIndex--;
+
+    // 전부 음수일 때 막대가 상단에서 매달리도록 조정
+    let upperIndex = Math.ceil(max / step);
+    if (max < 0 && upperIndex * step - max < step / 2) upperIndex++;
+
+    if (min >= 0) lowerIndex = Math.max(lowerIndex, 0);
+    if (max <= 0) upperIndex = Math.min(upperIndex, 0);
+
+    // 부동소수점 오차 제거
+    const decimals = Math.max(0, 1 - Math.floor(Math.log10(step)));
+
+    const ticks: number[] = [];
+    for (let i = lowerIndex; i <= upperIndex; i++) {
+        ticks.push(Number((i * step).toFixed(decimals)));
+    }
+
+    return { domain: [ticks[0], ticks[ticks.length - 1]], ticks };
+}
