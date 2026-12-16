@@ -72,7 +72,8 @@ export async function DELETE(
             return NextResponse.json(
                 {
                     fileId: null,
-                    message: "중간 관리자는 최고 관리자의 파일을 삭제할 수 없습니다.",
+                    message:
+                        "중간 관리자는 최고 관리자의 파일을 삭제할 수 없습니다.",
                     deletedAt: null,
                 },
                 { status: 403 },

@@ -119,7 +119,9 @@ export async function fetchChatSessions(): Promise<ChatSession[]> {
  * ChatController: POST /api/v1/chat/sessionrooms
  *  - 새 대화방을 생성하고 sessionId(UUID)와 제목을 반환
  */
-export async function createChatSession(title: string | null): Promise<ChatSession> {
+export async function createChatSession(
+    title: string | null,
+): Promise<ChatSession> {
     const body: ChatSessionRequestDto = { title };
     const response = await api
         .post(ENDPOINTS.createSession, { json: body })
@@ -150,7 +152,9 @@ export async function deleteChatSession(sessionId: string): Promise<void> {
  * ChatController: GET /api/v1/chat/sessions/{sessionId}/histories
  *  - 특정 대화방의 과거 대화 내역 전체 조회 (recordedAt 오름차순)
  */
-export async function fetchChatHistories(sessionId: string): Promise<Message[]> {
+export async function fetchChatHistories(
+    sessionId: string,
+): Promise<Message[]> {
     const response = await api
         .get(ENDPOINTS.chatHistories(sessionId))
         .json<ChatHistoryDto[]>();
@@ -161,7 +165,10 @@ export async function fetchChatHistories(sessionId: string): Promise<Message[]> 
  * ChatController: POST /api/v1/chat/sessions/{sessionId}/ask
  *  - 대화방에 질문을 전송하고 LLM 답변(AskResponseDto)을 반환
  */
-export async function askToLlm(sessionId: string, question: string): Promise<Message> {
+export async function askToLlm(
+    sessionId: string,
+    question: string,
+): Promise<Message> {
     const body: UserQuestionDto = { message: question };
     const response = await api
         .post(ENDPOINTS.askToLlm(sessionId), {
@@ -220,9 +227,7 @@ export async function fetchPersonalFiles(
     _companyId?: number,
 ): Promise<UploadedFile[]> {
     void _companyId;
-    const response = await api
-        .get(ENDPOINTS.files)
-        .json<FileMetadataDto[]>();
+    const response = await api.get(ENDPOINTS.files).json<FileMetadataDto[]>();
 
     return response
         .map((dto) => toUploadedFile(dto))
@@ -268,10 +273,10 @@ export async function uploadSingleFile(
 
     const response = Array.isArray(rawResponse) ? rawResponse[0] : rawResponse;
 
-
-
     if (!response?.fileData) {
-        throw new Error(response?.message || "파일 업로드가 지연되고 있습니다.");
+        throw new Error(
+            response?.message || "파일 업로드가 지연되고 있습니다.",
+        );
     }
     const converted = toUploadedFile(response.fileData, file.size);
     return {
@@ -336,8 +341,12 @@ export async function uploadFiles(
  * FileController: DELETE /api/v1/files/{fileId}
  *  - USER 는 본인 파일만, MANAGER 는 MASTER 외 파일만 삭제 가능 (위반 시 403 + message 반환)
  */
-export async function deleteFile(fileId: string): Promise<FileDeleteResponseDto> {
-    return api.delete(ENDPOINTS.deleteFile(fileId), {timeout: 600_000}).json<FileDeleteResponseDto>();
+export async function deleteFile(
+    fileId: string,
+): Promise<FileDeleteResponseDto> {
+    return api
+        .delete(ENDPOINTS.deleteFile(fileId), { timeout: 600_000 })
+        .json<FileDeleteResponseDto>();
 }
 
 // =====================================================================
@@ -436,9 +445,7 @@ export async function fetchUserPersonalFilesForAdmin(
     employeeId: number,
     companyId: number,
 ): Promise<UploadedFile[]> {
-    const sharedIds = new Set(
-        getStoredSharedFiles(companyId).map((f) => f.id),
-    );
+    const sharedIds = new Set(getStoredSharedFiles(companyId).map((f) => f.id));
     const stored = getStoredPersonalFiles(employeeId).filter(
         (f) => !f.shared && !sharedIds.has(f.id),
     );
@@ -487,9 +494,7 @@ export async function fetchAllCompanyFilesByEmployeeMap(
     companyId: number,
     employeeIds: number[],
 ): Promise<Record<number, UploadedFile[]>> {
-    const sharedIds = new Set(
-        getStoredSharedFiles(companyId).map((f) => f.id),
-    );
+    const sharedIds = new Set(getStoredSharedFiles(companyId).map((f) => f.id));
     const resultMap: Record<number, UploadedFile[]> = {};
     for (const empId of employeeIds) {
         resultMap[empId] = getStoredPersonalFiles(empId).filter(
@@ -524,7 +529,8 @@ export async function fetchAllCompanyFilesByEmployeeMap(
         }
 
         for (const empId of employeeIds) {
-            const empMap = grouped.get(empId) ?? new Map<string, UploadedFile>();
+            const empMap =
+                grouped.get(empId) ?? new Map<string, UploadedFile>();
             const latest = Array.from(empMap.values());
             resultMap[empId] = latest;
             setStoredPersonalFiles(empId, latest);

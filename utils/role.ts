@@ -24,4 +24,3 @@ export function getHomePath(role?: string): string {
     void role;
     return "/chat";
 }
-

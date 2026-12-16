@@ -33,10 +33,11 @@ export function parseGraphDataFromText(rawText: string): ParsedGraphMessage {
         return {
             cleanText: rawText,
             chartData: [],
-        }
+        };
     }
 
-    const graphTagRegex = /<GraphData(?:\s+type=["']([^"']*)["'])?\s*>([\s\S]*?)<\/GraphData>/i;
+    const graphTagRegex =
+        /<GraphData(?:\s+type=["']([^"']*)["'])?\s*>([\s\S]*?)<\/GraphData>/i;
     const match = rawText.match(graphTagRegex);
 
     if (!match) {
@@ -71,11 +72,7 @@ export function parseGraphDataFromText(rawText: string): ParsedGraphMessage {
         const parsed = JSON.parse(normalizedJson);
 
         // { "x": [...], "y": [...] } 형태
-        if (
-            parsed &&
-            Array.isArray(parsed.x) &&
-            Array.isArray(parsed.y)
-        ) {
+        if (parsed && Array.isArray(parsed.x) && Array.isArray(parsed.y)) {
             const length = Math.min(parsed.x.length, parsed.y.length);
             const points: ChartDataPoint[] = [];
 
@@ -90,7 +87,6 @@ export function parseGraphDataFromText(rawText: string): ParsedGraphMessage {
             }
             chartData = points;
         }
-       
     } catch (error) {
         console.error("<GraphData> JSON 파싱 실패:", error);
     }

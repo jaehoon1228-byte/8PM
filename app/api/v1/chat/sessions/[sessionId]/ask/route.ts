@@ -34,14 +34,20 @@ export async function POST(
     const sharedContextSummary =
         sharedCompanyFiles.length > 0
             ? sharedCompanyFiles
-                  .map((f) => `• [전사 공용] ${f.originName}: ${f.parsedContent}`)
+                  .map(
+                      (f) =>
+                          `• [전사 공용] ${f.originName}: ${f.parsedContent}`,
+                  )
                   .join("\n")
             : "• 등록된 전사 공용 데이터 파일 없음";
 
     const personalContextSummary =
         personalFiles.length > 0
             ? personalFiles
-                  .map((f) => `• [개인 문서] ${f.originName}: ${f.parsedContent}`)
+                  .map(
+                      (f) =>
+                          `• [개인 문서] ${f.originName}: ${f.parsedContent}`,
+                  )
                   .join("\n")
             : "• 등록된 개인 업로드 문서 없음";
 

@@ -172,4 +172,3 @@ export interface FileDeleteResponseDto {
     message: string;
     deletedAt: string | null;
 }
-
