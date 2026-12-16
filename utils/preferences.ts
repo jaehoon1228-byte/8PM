@@ -191,4 +191,3 @@ export function getLastLoginTimestamp(): string {
         minute: "2-digit",
     });
 }
-

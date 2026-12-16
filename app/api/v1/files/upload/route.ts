@@ -25,6 +25,9 @@ export async function POST(request: Request) {
             parsedData: [],
         });
     } catch {
-        return NextResponse.json({ message: "파일 업로드 실패 (Mock)" }, { status: 400 });
+        return NextResponse.json(
+            { message: "파일 업로드 실패 (Mock)" },
+            { status: 400 },
+        );
     }
 }

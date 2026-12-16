@@ -91,7 +91,9 @@ export default function UserProfile() {
                                 className="w-full text-left px-4 py-2.5 text-sm text-indigo-600 font-semibold hover:bg-indigo-50 transition-colors flex items-center justify-between"
                             >
                                 <span>🛡️ 관리자 페이지</span>
-                                <span className="text-[10px] bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded">관리자</span>
+                                <span className="text-[10px] bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded">
+                                    관리자
+                                </span>
                             </button>
                         )}
                         <button

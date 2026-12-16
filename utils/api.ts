@@ -72,14 +72,11 @@ async function fetchOrReuseAccessToken(
 
     const generation = cacheGeneration;
     const promise: Promise<string | null> = (async () => {
-        const accessTokenResponse = await ky.post(
-            baseUrl + ENDPOINTS.refresh,
-            {
-                credentials: "include",
-                throwHttpErrors: false,
-                timeout: 5000,
-            },
-        );
+        const accessTokenResponse = await ky.post(baseUrl + ENDPOINTS.refresh, {
+            credentials: "include",
+            throwHttpErrors: false,
+            timeout: 5000,
+        });
         if (accessTokenResponse.ok) {
             const token = accessTokenResponse.headers.get("Authorization");
             // 재발급 도중 캐시가 초기화(로그아웃 등)되었다면 이전 세션의 토큰은 저장하지 않음
@@ -141,4 +138,3 @@ export const api = ky.extend({
     },
     credentials: "include",
 });
-

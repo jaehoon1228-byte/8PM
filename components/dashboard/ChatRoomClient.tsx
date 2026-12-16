@@ -56,14 +56,17 @@ function findPersistedUserMessageIds(
 
     for (const runtimeMsg of runtimeMessages) {
         if (!runtimeMsg.id.startsWith("user-")) continue;
-        const runtimeTime = parseOptionalDateTime(runtimeMsg.timestamp)
-            ?.epochMilliseconds;
+        const runtimeTime = parseOptionalDateTime(
+            runtimeMsg.timestamp,
+        )?.epochMilliseconds;
 
         const matchIndex = unmatchedBase.findIndex((baseMsg) => {
             if (baseMsg.text !== runtimeMsg.text) return false;
-            const baseTime = parseOptionalDateTime(baseMsg.timestamp)
-                ?.epochMilliseconds;
-            if (runtimeTime === undefined || baseTime === undefined) return true;
+            const baseTime = parseOptionalDateTime(
+                baseMsg.timestamp,
+            )?.epochMilliseconds;
+            if (runtimeTime === undefined || baseTime === undefined)
+                return true;
             return baseTime >= runtimeTime - CLOCK_SKEW_TOLERANCE_MS;
         });
         if (matchIndex === -1) continue;

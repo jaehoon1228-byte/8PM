@@ -39,7 +39,8 @@ export async function DELETE(
 
     const targetIndex = db.users.findIndex(
         (u) =>
-            u.companyId === targetCompanyId && u.employeeId === targetEmployeeId,
+            u.companyId === targetCompanyId &&
+            u.employeeId === targetEmployeeId,
     );
     if (targetIndex === -1) {
         return new NextResponse("유저가 존재하지 않습니다.", { status: 404 });
@@ -100,7 +101,8 @@ export async function PATCH(
         companyParam !== null ? Number(companyParam) : currentUser.companyId;
     const targetUser = db.users.find(
         (u) =>
-            u.companyId === targetCompanyId && u.employeeId === targetEmployeeId,
+            u.companyId === targetCompanyId &&
+            u.employeeId === targetEmployeeId,
     );
     if (!targetUser) {
         return new NextResponse("존재하지 않는 회원입니다.", { status: 404 });
