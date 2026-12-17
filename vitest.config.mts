@@ -21,7 +21,12 @@ export default defineConfig({
         env: { TZ: "Asia/Seoul" },
         coverage: {
             provider: "v8",
-            include: ["src/app/**", "src/components/**", "src/hooks/**", "src/utils/**"],
+            include: [
+                "src/app/**",
+                "src/components/**",
+                "src/hooks/**",
+                "src/utils/**",
+            ],
             exclude: ["src/app/devtools-mcp/**", "**/*.d.ts"],
         },
     },

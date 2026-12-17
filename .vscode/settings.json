@@ -6,6 +6,7 @@
     "files.eol": "\r\n",
     "editor.insertSpaces": true,
     "editor.indentSize": 4,
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
     "[yaml]": {
         "editor.tabSize": 2
     },
