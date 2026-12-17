@@ -96,44 +96,45 @@
 ## 📁 디렉터리 구조
 
 ```text
-├── app/
-│   ├── layout.tsx              # 공통 루트 레이아웃 (Pretendard 폰트, 테마 스크립트)
-│   ├── page.tsx                # 메인 대시보드 페이지 (SSR 데이터 프리페치 및 리다이렉트)
-│   ├── admin/                  # 관리자 전용 대시보드 라우트 (/admin)
-│   ├── login/                  # 로그인 페이지 (/login)
-│   ├── register/               # 사원 회원가입 페이지 (/register)
-│   ├── reset-pw/               # 비밀번호 재설정 페이지 (/reset-pw, /reset-pw/success)
-│   ├── settings/               # 환경설정 페이지 (/settings)
-│   └── api/v1/                 # Next.js Route Handlers (BFF 프록시 & 로컬 Mock API)
-│       ├── chat/               # 대화방 및 질의응답 Mock/Proxy
-│       ├── files/              # 파일 업로드 및 삭제 Mock/Proxy
-│       ├── jwt/                # JWT 토큰 재발급
-│       ├── login/ & logout/    # 인증 처리
-│       └── users/              # 사용자 정보 및 사원 관리 Mock/Proxy
-├── components/
-│   ├── dashboard/              # 대시보드 서브 컴포넌트 (ChatPanel, ChatSidebar, FileListPanel 등)
-│   ├── admin/                  # 관리자 콘솔 컴포넌트 (AdminDashboard)
-│   ├── DashboardForm.tsx       # 대시보드 메인 클라이언트 컨테이너
-│   ├── LoginForm.tsx           # 로그인 폼
-│   ├── RegisterForm.tsx        # 회원가입 폼
-│   ├── PasswordResetForm.tsx   # 비밀번호 재설정 폼
-│   └── UserProfile.tsx         # 사용자 프로필 카드
-├── types/
-│   └── dashboard.ts            # 백엔드 DTO 매핑 및 프론트엔드 UI 데이터 타입 정의
-├── utils/
-│   ├── api.ts                  # 클라이언트 공용 Ky HTTP 인스턴스 (인터셉터)
-│   ├── serverApi.ts            # 서버 컴포넌트 전용 SSR API 호출 유틸
-│   ├── dashboardApi.ts         # 대시보드 전용 클라이언트 API 메서드
-│   ├── endpoints.ts            # API 경로 및 DTO-UI 변환 함수
-│   ├── mockStore.ts            # 백엔드 미연결 시 로컬 개발용 인메모리 Mock 스토어
-│   ├── preferences.ts          # 테마 및 사용자 설정 쿠키/스토리지 유틸
-│   ├── role.ts                 # 사용자 권한 검증 유틸 (isManagerOrAbove 등)
-│   ├── time.ts                 # 날짜/시간 파싱 포맷팅 유틸
-│   └── store/                  # Zustand 전역 스토어 모음
-│       ├── chatSessionStore.ts # 채팅 세션 및 메시지 상태 관리
-│       ├── fileStore.ts        # 파일 목록 상태 관리
-│       ├── preferenceStore.ts  # 테마 및 글꼴 크기 설정 스토어
-│       └── resetStores.ts      # 로그아웃 시 스토어 일괄 초기화
+├── src/
+│   ├── app/
+│   │   ├── layout.tsx              # 공통 루트 레이아웃 (Pretendard 폰트, 테마 스크립트)
+│   │   ├── page.tsx                # 메인 대시보드 페이지 (SSR 데이터 프리페치 및 리다이렉트)
+│   │   ├── admin/                  # 관리자 전용 대시보드 라우트 (/admin)
+│   │   ├── login/                  # 로그인 페이지 (/login)
+│   │   ├── register/               # 사원 회원가입 페이지 (/register)
+│   │   ├── reset-pw/               # 비밀번호 재설정 페이지 (/reset-pw, /reset-pw/success)
+│   │   ├── settings/               # 환경설정 페이지 (/settings)
+│   │   └── api/v1/                 # Next.js Route Handlers (BFF 프록시 & 로컬 Mock API)
+│   │       ├── chat/               # 대화방 및 질의응답 Mock/Proxy
+│   │       ├── files/              # 파일 업로드 및 삭제 Mock/Proxy
+│   │       ├── jwt/                # JWT 토큰 재발급
+│   │       ├── login/ & logout/    # 인증 처리
+│   │       └── users/              # 사용자 정보 및 사원 관리 Mock/Proxy
+│   ├── components/
+│   │   ├── dashboard/              # 대시보드 서브 컴포넌트 (ChatPanel, ChatSidebar, FileListPanel 등)
+│   │   ├── admin/                  # 관리자 콘솔 컴포넌트 (AdminDashboard)
+│   │   ├── DashboardForm.tsx       # 대시보드 메인 클라이언트 컨테이너
+│   │   ├── LoginForm.tsx           # 로그인 폼
+│   │   ├── RegisterForm.tsx        # 회원가입 폼
+│   │   ├── PasswordResetForm.tsx   # 비밀번호 재설정 폼
+│   │   └── UserProfile.tsx         # 사용자 프로필 카드
+│   ├── types/
+│   │   └── dashboard.ts            # 백엔드 DTO 매핑 및 프론트엔드 UI 데이터 타입 정의
+│   └── utils/
+│       ├── api.ts                  # 클라이언트 공용 Ky HTTP 인스턴스 (인터셉터)
+│       ├── serverApi.ts            # 서버 컴포넌트 전용 SSR API 호출 유틸
+│       ├── dashboardApi.ts         # 대시보드 전용 클라이언트 API 메서드
+│       ├── endpoints.ts            # API 경로 및 DTO-UI 변환 함수
+│       ├── mockStore.ts            # 백엔드 미연결 시 로컬 개발용 인메모리 Mock 스토어
+│       ├── preferences.ts          # 테마 및 사용자 설정 쿠키/스토리지 유틸
+│       ├── role.ts                 # 사용자 권한 검증 유틸 (isManagerOrAbove 등)
+│       ├── time.ts                 # 날짜/시간 파싱 포맷팅 유틸
+│       └── store/                  # Zustand 전역 스토어 모음
+│           ├── chatSessionStore.ts # 채팅 세션 및 메시지 상태 관리
+│           ├── fileStore.ts        # 파일 목록 상태 관리
+│           ├── preferenceStore.ts  # 테마 및 글꼴 크기 설정 스토어
+│           └── resetStores.ts      # 로그아웃 시 스토어 일괄 초기화
 ├── Dockerfile                  # 멀티스테이지 프로덕션 배포용 Dockerfile
 └── package.json
 ```
@@ -152,7 +153,7 @@ NEXT_PUBLIC_BACKEND_HOST=http://localhost:3000
 # NEXT_PUBLIC_BACKEND_HOST=http://localhost:8080
 ```
 
-> **참고**: `http://localhost:3000`으로 설정 시 `/app/api/v1/*`에 구현된 내장 Mock API와 `mockStore.ts`를 통해 백엔드 서버가 구동되어 있지 않아도 로그인, 대화, 파일 업로드, 사원 관리 등 모든 핵심 시나리오를 직접 테스트할 수 있습니다.
+> **참고**: `http://localhost:3000`으로 설정 시 `src/app/api/v1/*`에 구현된 내장 Mock API와 `mockStore.ts`를 통해 백엔드 서버가 구동되어 있지 않아도 로그인, 대화, 파일 업로드, 사원 관리 등 모든 핵심 시나리오를 직접 테스트할 수 있습니다.
 
 ---
 
@@ -228,7 +229,7 @@ docker run -d -p 3000:3000 --name mes-frontend mes-frontend:latest
     - 사용자 정보, 세션 목록, 파일 목록을 서버에서 병렬 페치하여 클라이언트로 주입하므로 깜빡임 없는 초기 렌더링을 보장합니다.
 
 2. **완전 독립형 Mock API 환경 제공**
-    - 백엔드 개발 일정과 무관하게 독립적으로 UI/UX 및 기능 검증을 진행할 수 있도록 `/app/api/v1/...`에 인메모리 Mock 데이터 핸들러를 구축하였습니다.
+    - 백엔드 개발 일정과 무관하게 독립적으로 UI/UX 및 기능 검증을 진행할 수 있도록 `src/app/api/v1/...`에 인메모리 Mock 데이터 핸들러를 구축하였습니다.
 
 3. **신뢰성 높은 날짜/시간 제어**
     - 최신 ECMAScript 표준 지향에 맞춘 날짜/시간 파싱 유틸(`time.ts`)을 적용하여 안정적인 타임스탬프 처리를 수행합니다.
