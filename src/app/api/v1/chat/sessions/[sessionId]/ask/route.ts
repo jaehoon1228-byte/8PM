@@ -64,7 +64,7 @@ export async function POST(
         employeeId: currentUser.employeeId,
         sessionId,
         message: mockAiAnswer,
-        recordedAt: Temporal.Now.zonedDateTimeISO(),
+        recordedAt: Temporal.Now.instant(),
         role: "assistant",
     });
 }

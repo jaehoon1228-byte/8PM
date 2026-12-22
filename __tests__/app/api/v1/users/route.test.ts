@@ -186,4 +186,18 @@ describe("GET /api/v1/users", () => {
         expect(users.length).toBe(getMockDb().users.length);
         expect(users.every((u) => !("password" in u))).toBe(true);
     });
+
+    it("생성일자를 UTC(Z) ISO 문자열로 반환하는가?", async () => {
+        const res = await GET(
+            createRequest("/api/v1/users", { auth: SEED_USERS.master }),
+        );
+        const users: { createdAt?: string }[] = await res.json();
+
+        expect(users.length).toBeGreaterThan(0);
+        for (const u of users) {
+            expect(u.createdAt).toMatch(
+                /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/,
+            );
+        }
+    });
 });

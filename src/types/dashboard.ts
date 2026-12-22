@@ -109,7 +109,7 @@ export interface ChatSessionResponseDto {
     companyId: number;
     employeeId: number;
     sessionTitle: string;
-    createdAt: string; // LocalDateTime ISO 문자열
+    createdAt: string; // ISO 8601 UTC 문자열
 }
 
 /** ChatController POST /api/v1/chat/sessions/{sessionId}/ask 요청 (UserQuestionDto) */

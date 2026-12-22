@@ -42,6 +42,31 @@ describe("parseDateTime", () => {
 
         expect(() => parseDateTime("2026-01-01T00:00:00Z")).toThrow(TypeError);
     });
+
+    it("브라우저 시간대가 뉴욕이면 UTC(Z)와 오프셋 문자열을 같은 뉴욕 벽시계 시각으로 변환하는가?", () => {
+        vi.spyOn(Temporal.Now, "timeZoneId").mockReturnValue(
+            "America/New_York",
+        );
+
+        const results = [
+            parseDateTime("2026-12-22T01:00:00Z"),
+            parseDateTime("2026-12-22T01:00:00.123456Z"),
+            parseDateTime("2026-12-22T10:00:00+09:00[Asia/Seoul]"),
+        ];
+
+        expect(results.map((result) => result.timeZoneId)).toEqual([
+            "America/New_York",
+            "America/New_York",
+            "America/New_York",
+        ]);
+        expect(
+            results.map((result) => result.toPlainDateTime().toString()),
+        ).toEqual([
+            "2026-12-21T20:00:00",
+            "2026-12-21T20:00:00.123456",
+            "2026-12-21T20:00:00",
+        ]);
+    });
 });
 
 describe("parseOptionalDateTime", () => {

@@ -52,10 +52,10 @@ describe("GET /api/v1/chat/sessions/[sessionId]/histories", () => {
     it("답변은 질문보다 10초 뒤의 시각으로 기록되는가?", async () => {
         const [question, answer] = await fetchHistories();
 
-        const questionTime = Temporal.ZonedDateTime.from(
+        const questionTime = Temporal.Instant.from(
             question.recordedAt,
         ).epochMilliseconds;
-        const answerTime = Temporal.ZonedDateTime.from(
+        const answerTime = Temporal.Instant.from(
             answer.recordedAt,
         ).epochMilliseconds;
         expect(answerTime - questionTime).toBe(10_000);

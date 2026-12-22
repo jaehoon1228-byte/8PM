@@ -59,7 +59,7 @@ export async function GET(request: Request) {
             originName: f.originName,
             fileType: f.fileType,
             shared: f.shared,
-            uploadedAt: f.uploadedAt,
+            uploadedAt: f.uploadedAt.toInstant(),
         })),
     );
 }
@@ -223,7 +223,7 @@ export async function POST(request: Request) {
                 originName: record.originName,
                 fileType: record.fileType,
                 shared: record.shared,
-                uploadedAt: record.uploadedAt,
+                uploadedAt: record.uploadedAt.toInstant(),
             },
             parsedData: [
                 {

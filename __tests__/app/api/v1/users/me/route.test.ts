@@ -32,7 +32,7 @@ describe("GET /api/v1/users/me", () => {
             username: expected?.username,
             email: expected?.email,
             role: "ROLE_MASTER",
-            createdAt: expected?.createdAt?.toString(),
+            createdAt: expected?.createdAt?.toInstant().toString(),
         });
     });
 

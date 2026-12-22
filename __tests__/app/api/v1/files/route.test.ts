@@ -13,6 +13,7 @@ type FileItem = {
     companyId: number;
     employeeId: number;
     shared: boolean;
+    uploadedAt: string;
 };
 
 /**
@@ -44,6 +45,17 @@ describe("GET /api/v1/files", () => {
             expect(f.shared).toBe(false);
             expect(f.companyId).toBe(10);
             expect(f.employeeId).toBe(SEED_USERS.user.employeeId);
+        }
+    });
+
+    it("업로드 시각을 UTC(Z) ISO 문자열로 반환하는가?", async () => {
+        const files = await getFiles("", SEED_USERS.user);
+
+        expect(files.length).toBeGreaterThan(0);
+        for (const f of files) {
+            expect(f.uploadedAt).toMatch(
+                /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/,
+            );
         }
     });
 

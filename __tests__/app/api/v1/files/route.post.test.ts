@@ -49,6 +49,19 @@ describe("POST /api/v1/files (업로드)", () => {
         expect(body.fileData.employeeId).toBe(SEED_USERS.user.employeeId);
     });
 
+    it("응답 업로드 시각을 UTC(Z) ISO 문자열로 반환하는가?", async () => {
+        const res = await upload(
+            new File(["x"], "utc.pdf"),
+            "",
+            SEED_USERS.user,
+        );
+        const body = await res.json();
+
+        expect(body.fileData.uploadedAt).toMatch(
+            /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/,
+        );
+    });
+
     it("업로드한 파일은 DB 의 맨 앞에 저장되는가?", async () => {
         await upload(new File(["x"], "new-doc.docx"), "", SEED_USERS.user);
 

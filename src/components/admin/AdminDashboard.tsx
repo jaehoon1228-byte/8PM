@@ -27,6 +27,7 @@ import {
     Users,
     X,
 } from "lucide-react";
+import { useIsHydrated } from "@/hooks/useIsHydrated";
 import type {
     AdminInitialData,
     JoinRequestDto,
@@ -135,6 +136,7 @@ export default function AdminDashboard({
     const router = useRouter();
     const sharedFileInputRef = useRef<HTMLInputElement>(null);
     const userFileInputRef = useRef<HTMLInputElement>(null);
+    const isHydrated = useIsHydrated();
 
     const isMaster = String(userInfo.role).includes("MASTER");
     const [selectedCompanyId, setSelectedCompanyId] = useState<number>(
@@ -1355,9 +1357,11 @@ export default function AdminDashboard({
                                                             <>
                                                                 <span>·</span>
                                                                 <span>
-                                                                    {formatCreatedDate(
-                                                                        file.uploadedAt,
-                                                                    )}
+                                                                    {isHydrated
+                                                                        ? formatCreatedDate(
+                                                                              file.uploadedAt,
+                                                                          )
+                                                                        : ""}
                                                                 </span>
                                                             </>
                                                         )}

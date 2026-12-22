@@ -35,7 +35,9 @@ describe("POST /api/v1/files/upload", () => {
         expect(body.fileData.originName).toBe("a.csv");
         expect(body.fileData.fileType).toBe("csv");
         expect(body.fileData.fileId).toMatch(/^mock-file-\d+$/);
-        expect(body.fileData.uploadedAt).toEqual(expect.any(String));
+        expect(body.fileData.uploadedAt).toMatch(
+            /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/,
+        );
     });
 
     it("파일 이름에 점이 여러 개면 마지막 확장자를 파일 형식으로 사용하는가?", async () => {

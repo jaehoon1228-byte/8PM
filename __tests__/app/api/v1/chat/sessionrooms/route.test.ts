@@ -72,7 +72,9 @@ describe("POST /api/v1/chat/sessionrooms", () => {
 
         expect(body.companyId).toBe(10);
         expect(body.employeeId).toBe(20260041);
-        expect(body.createdAt).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/);
+        expect(body.createdAt).toMatch(
+            /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/,
+        );
     });
 
     it("호출마다 서로 다른 sessionId 를 발급하는가?", async () => {

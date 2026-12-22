@@ -45,7 +45,7 @@ export async function GET(request: Request) {
         email: u.email,
         role: u.role,
         companyName: u.companyName,
-        createdAt: u.createdAt,
+        createdAt: u.createdAt?.toInstant(),
     }));
 
     return NextResponse.json(payload);

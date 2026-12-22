@@ -2,10 +2,11 @@
 
 import { useRouter } from "next/navigation";
 import SettingsModal from "@/components/dashboard/SettingsModal";
-import type { UserInfo } from "@/types/dashboard";
+import { toUserInfo } from "@/utils/endpoints";
+import type { DashboardInitialData } from "@/types/dashboard";
 
 interface SettingsPageClientProps {
-    userInfo: UserInfo;
+    userInfo: NonNullable<DashboardInitialData["userInfo"]>;
 }
 
 /**
@@ -21,7 +22,7 @@ export default function SettingsPageClient({
             <SettingsModal
                 isOpen
                 onClose={() => router.push("/chat")}
-                userInfo={userInfo}
+                userInfo={toUserInfo(userInfo)}
             />
         </div>
     );

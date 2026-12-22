@@ -8,6 +8,7 @@ import {
     waitFor,
     within,
 } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 import AdminDashboard from "@/components/admin/AdminDashboard";
 import type {
     AdminInitialData,
@@ -29,6 +30,8 @@ import {
     setStoredSharedFiles,
     uploadFiles,
 } from "@/utils/dashboardApi";
+import { formatCreatedDate } from "@/utils/preferences";
+import { parseDateTime } from "@/utils/time";
 import { createHttpError } from "@/__tests__/helpers/http";
 import {
     resetNavigationMocks,
@@ -437,6 +440,47 @@ describe("AdminDashboard", () => {
 
             expect(
                 await screen.findByText("사원 목록을 불러오지 못했습니다."),
+            ).toBeDefined();
+        });
+    });
+
+    describe("공용 문서 업로드일 표시", () => {
+        const UPLOADED_AT = "2026-01-01T00:00:00Z";
+        const DATED_SHARED_FILE = {
+            ...SHARED_FILES[0],
+            uploadedAt: UPLOADED_AT,
+        };
+
+        it("서버 렌더링 결과에는 공용 파일 업로드일을 포함하지 않는가?", () => {
+            const html = renderToString(
+                <AdminDashboard
+                    userInfo={MANAGER}
+                    initialData={createInitialData({
+                        sharedFiles: [DATED_SHARED_FILE],
+                    })}
+                />,
+            );
+
+            expect(html).toContain("품질기준.pdf");
+            expect(html).not.toContain(
+                formatCreatedDate(parseDateTime(UPLOADED_AT)),
+            );
+        });
+
+        it("클라이언트 렌더링에서는 공용 파일 업로드일을 보여주는가?", async () => {
+            const uploadedAt = parseDateTime(UPLOADED_AT);
+            vi.mocked(fetchCompanySharedFiles).mockResolvedValue([
+                { ...SHARED_FILES[0], uploadedAt },
+            ]);
+
+            renderAdmin({
+                initialData: createInitialData({
+                    sharedFiles: [DATED_SHARED_FILE],
+                }),
+            });
+
+            expect(
+                await screen.findByText(formatCreatedDate(uploadedAt)),
             ).toBeDefined();
         });
     });

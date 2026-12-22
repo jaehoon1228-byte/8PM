@@ -51,7 +51,7 @@ describe("app/settings/page.tsx", () => {
         await expect(SettingsPage()).rejects.toMatchObject({ url: "/login" });
     });
 
-    it("인증된 사용자는 사용자 정보를 변환해 설정 클라이언트에 전달하는가?", async () => {
+    it("인증된 사용자는 직렬화 가능한 형태 그대로 설정 클라이언트에 전달하는가?", async () => {
         vi.mocked(getDashboardInitialData).mockResolvedValue({
             status: "ok",
             data: { userInfo: serverUser, chatSessions: [], files: [] },
@@ -64,11 +64,11 @@ describe("app/settings/page.tsx", () => {
             userInfo: {
                 username: string;
                 companyId: number;
-                createdAt?: unknown;
+                createdAt?: string;
             };
         };
         expect(props.userInfo.username).toBe("홍길동");
         expect(props.userInfo.companyId).toBe(10);
-        expect(props.userInfo.createdAt).toBeDefined();
+        expect(props.userInfo.createdAt).toBe(serverUser.createdAt);
     });
 });

@@ -1,6 +1,5 @@
 import { redirect } from "next/navigation";
 import SettingsPageClient from "@/components/dashboard/SettingsPageClient";
-import { toUserInfo } from "@/utils/endpoints";
 import { getDashboardInitialData } from "@/utils/serverApi";
 
 /**
@@ -15,5 +14,5 @@ export default async function SettingsPage() {
         redirect("/login");
     }
 
-    return <SettingsPageClient userInfo={toUserInfo(result.data.userInfo)} />;
+    return <SettingsPageClient userInfo={result.data.userInfo} />;
 }

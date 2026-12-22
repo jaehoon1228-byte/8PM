@@ -12,6 +12,6 @@ export async function GET(request: Request) {
         username: user.username,
         email: user.email,
         role: user.role,
-        createdAt: user.createdAt,
+        createdAt: user.createdAt?.toInstant(),
     });
 }
